@@ -8,6 +8,7 @@ Object.assign(SPELLS, {
   comboTier(c, id) {
     const cb = this.comboDef(id);
     if (!cb || !c.magics) return 0;
+    if (c.team !== 1 && !c.isBoss && ENGINE.isStageMode()) return 0; // 11/30t: 솔로·파티 일반 몹은 조합 X (보스만)
     const lv = Math.min(c.magics[cb.a] || 0, c.magics[cb.b] || 0);
     let t = 0;
     CONFIG.COMBO_TIERS.forEach((need, i) => { if (lv >= need) t = i + 1; });
