@@ -210,6 +210,35 @@ Object.assign(ENGINE, {
     this.showSoloStageClearIfReady();
   },
 
+  // ♾️ 만용 30단계 엔딩에서 '무한모드 진입' (11/30t13): 난이도를 inf 로 바꾸고 31단계로 이어감
+  enterEndless() {
+    const D = CONFIG.DIFFICULTY[this.difficulty] || {};
+    if (!D.endless || !CONFIG.DIFFICULTY[D.endless]) return;
+    this.difficulty = D.endless;
+    const E = CONFIG.DIFFICULTY[this.difficulty];
+    if (this.mode === 'solo') {
+      $('#modal-solo-ending').classList.add('hidden');
+      this.runEnded = false; this.paused = false;
+      $('#hud-mode-badge').textContent = `SOLO · ${E.label}`;
+      this.soloNextStageTimer = Math.max(0.001, CONFIG.SOLO_NEXT_DELAY);
+      UI.showDramatic('♾️ 무한모드', '#0f172a', `${E.maxStage}단계까지 · 클리어하면 심장 ${E.finalFrags}개`, 'ult');
+    } else if (this.isParty() && NET.isHost && this.world) {
+      NET.broadcast({ type: 'endless', difficulty: this.difficulty });
+      this.onEndlessJoined();
+      this.world.nextStage = this.stage + 1;
+      this.world.nextStageTimer = CONFIG.PARTY.clearDelay;
+      UI.broadcastDramatic('♾️ 무한모드', '#0f172a', `${E.maxStage}단계까지 다 같이`, 'ult');
+    }
+  },
+
+  // 파티: 결과창 닫고 다시 진행 상태로 (방장·참가자 공통)
+  onEndlessJoined() {
+    $('#modal-on-over').classList.add('hidden');
+    this.runEnded = false;
+    this.recordSubmitted = false;   // 무한모드 끝나면 기록 다시 저장
+    this.recordIsNew = false;
+  },
+
   // 이 스테이지 클리어하면 심장 조각? (끝없는 난이도: 광기 = 30부터 fragEvery 마다, 무한 = fragAt 목록만)
   fragStage(D, stage) {
     if (D.ending || stage < CONFIG.ENDING_STAGE) return false;
@@ -241,6 +270,7 @@ Object.assign(ENGINE, {
         : `${D.label} · 대마왕 심규형 토벌 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`;
       UI.renderBuildSummary($('#solo-ending-build'), me);
       $('#solo-ending-reward').textContent = frag ? `+${nFrag} ${frag.icon} ${frag.name}` : (ACCOUNT.enabled() ? '로그인하면 심장 조각을 모아 유물을 뽑을 수 있어요' : '');
+      $('#btn-ending-endless').classList.toggle('hidden', !(D.endless && !finalHell));   // ♾️ 만용 30 엔딩 → 무한모드 선택
       $('#modal-solo-ending').classList.remove('hidden');
       SFX.play('golden');
       return;

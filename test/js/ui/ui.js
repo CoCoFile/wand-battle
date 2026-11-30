@@ -532,8 +532,8 @@ const UI = {
 
   async loadRanking(diff) {
     this.rankingDiff = diff;
-    $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).map(([k, d]) =>
-      `<button data-rank-diff="${k}" class="${k === 'inf' ? 'order-last sm:order-none ' : ''}"arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
+    $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).filter(([, d]) => !d.hidden).map(([k, d]) =>
+      `<button data-rank-diff="${k}" class=""arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
     ).join('');
     const box = $('#ranking-list');
     box.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-8">불러오는 중…</div>';
@@ -659,7 +659,7 @@ const UI = {
   // 타이틀: 현재 아이디의 최고 기록 + 최근 아이디 버튼
   renderProfile() {
     const id = PROFILE.currentId();
-    const diffs = Object.entries(CONFIG.DIFFICULTY);
+    const diffs = Object.entries(CONFIG.DIFFICULTY).filter(([, d]) => !d.hidden);
     const fmt = (mode) => diffs.map(([k, d]) => {
       const b = PROFILE.best(id, mode, k);
       if (!b) return `${d.short} -`;
@@ -694,6 +694,8 @@ const UI = {
     $('#paused-banner').classList.add('hidden');
     $('#on-over-title').textContent = desc ? `${title} ${desc}` : title;
     $('#btn-on-rematch').classList.toggle('hidden', !NET.isHost);
+    const D0 = CONFIG.DIFFICULTY[ENGINE.difficulty] || {};   // ♾️ 만용 파티 엔딩: 방장은 무한모드 진입 가능
+    $('#btn-on-endless').classList.toggle('hidden', !(NET.isHost && cleared && ENGINE.isParty() && D0.endless));
     $('#on-over-hint').classList.toggle('hidden', NET.isHost);
     this.renderBuildSummary($('#on-over-build'), ENGINE.getLocalChar());
     const dmgBox = $('#on-over-dmg');                                 // 📊 파티 딜량 결산
