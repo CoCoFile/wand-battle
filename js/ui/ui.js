@@ -103,9 +103,9 @@ const UI = {
     const el = document.createElement('div');
     el.className = 'ult-mini-pill';
     el.style.setProperty('--glow', color);
-    el.innerHTML = `<span class="ult-mini-text dramatic-outline" style="color:${color}">${escapeHtml(text)}</span>${who ? `<small>${escapeHtml(who)}</small>` : ''}`;
+    el.innerHTML = `<span class="ult-mini-text dramatic-outline" style="color:color-mix(in srgb, ${color} 55%, #fff)">${escapeHtml(text)}</span>${who ? `<small>${escapeHtml(who)}</small>` : ''}`;
     box.appendChild(el);
-    while (box.children.length > 2) box.firstElementChild.remove(); // 커져서 최대 2개
+    while (box.children.length > 3) box.firstElementChild.remove(); // 작은 띠라 최대 3개
     setTimeout(() => el.classList.add('out'), 1500);
     setTimeout(() => el.remove(), 1900);
   },
