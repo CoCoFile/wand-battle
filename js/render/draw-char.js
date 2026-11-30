@@ -3,6 +3,7 @@
 Object.assign(RENDER, {
   drawChar(ctx, c, worldTime = 0, myTeam = null) {
     ctx.save();
+    if (c.iframeT > 0 && Math.floor(worldTime * 24) % 2) ctx.globalAlpha = 0.45;   // 🛡️ 잠깐 무적: 깜빡깜빡
 
     // 🗡️ 회전 칼날 (방패 바깥 궤도, 은색)
     if ((c.magics?.blades || 0) > 0 && (c.poopTimer || 0) <= 0) this.drawBlades(ctx, c);

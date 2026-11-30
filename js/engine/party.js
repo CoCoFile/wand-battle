@@ -47,6 +47,7 @@ Object.assign(ENGINE, {
     });
     w.nextStage = 1;
     w.nextStageTimer = CONFIG.PARTY.prepTime;
+    this.myDeathRecap = null;
     this.world = w;
     UI.broadcastDramatic('준비!', '#0284c7', `${CONFIG.PARTY.prepTime}초 뒤 시작`);
   },
@@ -108,6 +109,8 @@ Object.assign(ENGINE, {
   // 방장만: 파티 중 누군가 죽었을 때
   onPartyDeath(target, world) {
     if (target.team === 1 && !target.isSmallMob) {
+      if (target.isLocal) ENGINE.myDeathRecap = target.deathRecap || null;   // 💀 사인 (결과창용)
+      else if (!target.isBot) NET.sendToPeer(target.id, { type: 'deathRecap', recap: target.deathRecap || null });
       const aliveAllies = world.chars.filter((c) => c.alive && c.team === 1 && !c.isSmallMob);
       if (aliveAllies.length === 0) {
         const title = `💀 ${(CONFIG.DIFFICULTY[this.difficulty] || {}).loseText || '전멸!'}`;
@@ -117,10 +120,11 @@ Object.assign(ENGINE, {
         UI.showOnlineGameOver(title, desc);
         return;
       }
+      const cause = target.deathRecap ? `사인: ${target.deathRecap.cause}` : '';
       if (target.isLocal) {
-        UI.showDramatic('전투 불능', '#475569', '클리어하면 부활');
+        UI.showDramatic('전투 불능', '#475569', cause || '클리어하면 부활');
       } else if (!target.isBot) {
-        NET.sendToPeer(target.id, { type: 'dramatic', text: '전투 불능', color: '#475569', sub: '클리어하면 부활' });
+        NET.sendToPeer(target.id, { type: 'dramatic', text: '전투 불능', color: '#475569', sub: cause || '클리어하면 부활' });
       }
       return;
     }

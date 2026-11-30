@@ -24,6 +24,12 @@ Object.assign(SPELLS, {
     if (c.alive && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * cfg.regen * dt); // 💚 체젠
     if (c.barrier == null) c.barrier = cfg.max;             // 처음 얻으면 바로 꽉 참
     if (c.barrier > cfg.max) c.barrier = cfg.max;
+    // 11/30z15: 안 깨진 보호막은 계속 천천히 참 — 초당 = 내 체력 재생량(체젠 카드·유물 + 보호막 자체 체젠) × regenShare
+    const B = CONFIG.BARRIER;
+    if (c.barrier > 0 && c.barrier < cfg.max) {
+      const hpRegen = (c.regen || 0) + c.maxHp * cfg.regen;
+      c.barrier = Math.min(cfg.max, c.barrier + hpRegen * (B.regenShare ?? 1) * dt);
+    }
     if (c.barrierCd > 0) {
       c.barrierCd = Math.max(0, c.barrierCd - dt);
       if (c.barrierCd === 0) {
@@ -35,14 +41,14 @@ Object.assign(SPELLS, {
   },
 
   // damageChar 에서 호출: 흡수하고 남은 피해 반환
+  // 11/30z15: 보호막이 1이라도 남아 있으면 그 한 방은 전부 막음 (넘친 피해도 안 들어옴) → 모자라면 깨짐
   absorbBarrier(c, dmg, world, attacker) {
     if (!(c.barrier > 0)) return dmg;
-    const used = Math.min(c.barrier, dmg);
-    c.barrier -= used;
-    c.dmgAbsorbed = (c.dmgAbsorbed || 0) + used;               // 🧪 흡수 누적
+    c.barrier -= dmg;
+    c.dmgAbsorbed = (c.dmgAbsorbed || 0) + dmg;              // 🧪 흡수 누적
     SPELLS.onBarrierAbsorb(c, attacker, world);             // 🔗 가시 갑옷 3단계
     if (c.barrier <= 0.5) this.breakBarrier(c, world);
-    return dmg - used;
+    return 0;
   },
 
   // 다 깨짐 → 주변 폭발 + 재충전 대기

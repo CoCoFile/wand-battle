@@ -55,6 +55,7 @@ Object.assign(ENGINE, {
       if (!c.alive) continue;
 
       if (c.hurtTimer > 0) c.hurtTimer = Math.max(0, c.hurtTimer - dt);
+      if (c.iframeT > 0) c.iframeT = Math.max(0, c.iframeT - dt);   // 🛡️ 잠깐 무적
       if (c.stunTimer > 0) c.stunTimer = Math.max(0, c.stunTimer - dt);
       if (c.slowTimer > 0) { c.slowTimer = Math.max(0, c.slowTimer - dt); if (c.slowTimer === 0) c.slowMult = 0; }
       if (c.shredTimer > 0) { c.shredTimer = Math.max(0, c.shredTimer - dt); if (c.shredTimer === 0) c.shred = 0; } // 🧊 방깍
@@ -528,7 +529,9 @@ Object.assign(ENGINE, {
           const d = dist(z.x, z.y, t.x, t.y);
           if (d <= z.r + t.r) {
             // 중첩 X: 같은 사람이 깐 같은 종류 장판은 여러 개 겹쳐 있어도 0.3초에 한 번만 피해 (11/27f)
-            const stackKey = `${z.ownerId}:${z.kind}:${z.stack || ''}`; // stack: 조합 장판은 따로 (11/27r)
+            // 11/30z13: 솔로·파티의 내 편은 적 장판이 여러 개 겹쳐도 종류마다 0.3초에 한 번만 (적 수만큼 독이 중첩되던 문제)
+            const foeZone = t.team === 1 && z.team !== 1 && this.isStageMode();
+            const stackKey = foeZone ? `foe:${z.kind}` : `${z.ownerId}:${z.kind}:${z.stack || ''}`; // stack: 조합 장판은 따로 (11/27r)
             if (!t.zoneHits) t.zoneHits = {};
             if ((t.zoneHits[stackKey] ?? -9) > w.time - 0.3) continue;
             t.zoneHits[stackKey] = w.time;
@@ -540,7 +543,8 @@ Object.assign(ENGINE, {
             }
             const zMult = z.kind === 'poison' && attacker ? SPELLS.poisonTickMult(attacker, t, z) : 1; // 🔗 냉동 독살
             this.dmgSrc = z.src || z.kind;
-            this.damageChar(t, z.dmg * zMult, attacker, w);
+            this.damageChar(t, z.dmg, attacker, w);
+            if (zMult > 1 && t.alive) { this.dmgSrc = 'c:frostpoison'; this.damageChar(t, z.dmg * (zMult - 1), attacker, w); } // 📊 11/30z9: 냉동 독살 ×2 몫은 조합 딜로 따로
           }
         }
       }

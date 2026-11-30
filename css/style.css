@@ -191,6 +191,7 @@ body.doodle #game-canvas { border-radius: 10px 16px 8px 14px; }
 #dev-panel select { border: 1.5px solid #c4b5fd; border-radius: 6px; padding: 2px 4px; font: 600 12px sans-serif; background: #fff; }
 .dv-live { background: #fff; border: 1.5px dashed #c4b5fd; border-radius: 8px; padding: 6px 8px; line-height: 1.6; }
 .dv-live b { color: #7c3aed; }
+.dv-live[data-live="stats"] { max-height: 60vh; overflow-y: auto; }
 .dv-bar { display: grid; grid-template-columns: 92px 1fr 44px; align-items: center; gap: 6px; font-size: 11px; }
 .dv-bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dv-bar i { display: block; height: 7px; border-radius: 4px; background: #a78bfa; }
