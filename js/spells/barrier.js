@@ -44,6 +44,15 @@ Object.assign(SPELLS, {
   // 11/30z15: 보호막이 1이라도 남아 있으면 그 한 방은 전부 막음 (넘친 피해도 안 들어옴) → 모자라면 깨짐
   absorbBarrier(c, dmg, world, attacker) {
     if (!(c.barrier > 0)) return dmg;
+    const src = ENGINE.dmgSrc || '';
+    if (src === 'boss' || src.startsWith('b:')) {          // 11/30z24: 보스 필살기는 예외 — 남은 만큼만 막고 넘친 피해는 체력으로
+      const used = Math.min(c.barrier, dmg);
+      c.barrier -= used;
+      c.dmgAbsorbed = (c.dmgAbsorbed || 0) + used;
+      SPELLS.onBarrierAbsorb(c, attacker, world);
+      if (c.barrier <= 0.5) this.breakBarrier(c, world);
+      return dmg - used;
+    }
     c.barrier -= dmg;
     c.dmgAbsorbed = (c.dmgAbsorbed || 0) + dmg;              // 🧪 흡수 누적
     SPELLS.onBarrierAbsorb(c, attacker, world);             // 🔗 가시 갑옷 3단계
