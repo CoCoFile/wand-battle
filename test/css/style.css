@@ -1,0 +1,162 @@
+/* 레이어: base(html/body) < components(아케이드 카드·버튼) < utilities(Tailwind 클래스) — Tailwind 클래스가 항상 우선 */
+@layer components {
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+.arcade-card {
+  background: #ffffff;
+  border: 2.5px solid #0f172a;
+  box-shadow: 0 4px 0 #0f172a;
+}
+.arcade-btn {
+  border: 2px solid #0f172a;
+  box-shadow: 0 3px 0 #0f172a;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+.arcade-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0f172a;
+}
+.arcade-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes popIn {
+  0% { transform: scale(0.72); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes goldShimmer {
+  0%, 100% { box-shadow: 0 0 0 2px #f59e0b, 0 4px 14px rgba(245, 158, 11, 0.45); }
+  50% { box-shadow: 0 0 0 3px #fbbf24, 0 6px 22px rgba(251, 191, 36, 0.75); }
+}
+.gold-card-glow {
+  animation: goldShimmer 1.3s infinite ease-in-out;
+}
+
+/* 연출 배너 외곽선: -webkit-text-stroke는 한글 굵은 글꼴에서 획이 겹쳐 깨지므로 text-shadow로 테두리를 그림 */
+.dramatic-outline {
+  line-height: 1.15;
+  word-break: keep-all;
+  text-shadow:
+    -3px -3px 0 #0f172a, 3px -3px 0 #0f172a, -3px 3px 0 #0f172a, 3px 3px 0 #0f172a,
+    0 -3px 0 #0f172a, 0 3px 0 #0f172a, -3px 0 0 #0f172a, 3px 0 0 #0f172a,
+    0 6px 0 #0f172a;
+}
+
+/* 👑 보스 필살기 배너 (붉은·검은 띠) */
+.boss-ult-band {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(127, 29, 29, 0.95), rgba(15, 23, 42, 0.92));
+  border: 2px solid #f87171;
+  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.45);
+}
+
+/* 🏷️ 칭호 글자 (CONFIG.TITLE_STYLES 키마다 .title-<키>) */
+.title-tag {
+  font-weight: 900;
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleFlow 2.2s linear infinite;
+}
+.title-shock {
+  background-image: linear-gradient(90deg, #7C3AED, #C084FC, #E9D5FF, #C084FC, #7C3AED);
+}
+.title-blood {
+  background-image: linear-gradient(90deg, #7F1D1D, #DC2626, #FCA5A5, #DC2626, #7F1D1D);
+}
+@keyframes titleFlow {
+  to { background-position: 200% center; }
+}
+
+/* 시즌 제목 (시즌0: 마법의 혁명) */
+.season-title {
+  background: linear-gradient(90deg, #7c3aed, #db2777, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+}
+
+/* 11/27z3: 폰에서 화면보다 길면 위가 잘리던 문제 — 세로 가운데 정렬은 넘치면 위가 잘림 → 위부터 쌓고 여백 auto로 가운데 */
+#screen-title, #screen-lobby { align-items: flex-start !important; overflow-y: auto; }
+#screen-title > *, #screen-lobby > * { margin-top: auto; margin-bottom: auto; }
+/* 1위 배너: 글자 단위로 자연스럽게 줄바꿈 (flex라 칸이 쪼개지던 문제) */
+#hard-champion { line-height: 1.55; word-break: keep-all; max-width: 100%; }
+#hard-champion:not(.hidden) { display: block; }
+#hard-champion .title-shock, #hard-champion span { white-space: nowrap; }
+
+/* 🃏 황카 연출 (11/27z3) */
+.dramatic-ult {
+  font-size: clamp(2.6rem, 8vw, 5.2rem) !important;
+  filter: drop-shadow(0 0 18px var(--glow, #f59e0b));
+}
+#roulette-reel { transition: background-color .15s, border-color .15s; }
+#roulette-reel.roulette-win, #relic-reel.roulette-win { background: #fef3c7; border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, .7); }
+#roulette-reel.roulette-jackpot, #relic-reel.roulette-jackpot { background: linear-gradient(90deg, #fde68a, #fff7d6, #fde68a); border-color: #d97706; box-shadow: 0 0 26px rgba(250, 204, 21, .95); }
+#roulette-reel.roulette-bust, #relic-reel.roulette-bust { background: #e7e5e4; border-color: #78350f; color: #78350f; }
+@keyframes goldFlash {
+  0% { opacity: 0; } 12% { opacity: .85; } 100% { opacity: 0; }
+}
+#gold-flash { background: radial-gradient(circle at center, rgba(253, 230, 138, .9), rgba(245, 158, 11, .55) 55%, rgba(217, 119, 6, 0) 100%); }
+#gold-flash.gold-flash-go { animation: goldFlash .9s ease-out forwards; }
+
+/* 🃏 궁극기 알림 (두 번째부터): 큰 배너와 같은 테두리 글씨, 크기만 작게 — 화면 아래 (11/27z6) */
+#ult-mini { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 25;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; width: 96%; }
+.ult-mini-pill { display: flex; flex-direction: column; align-items: center; text-align: center;
+  animation: popIn .22s cubic-bezier(0.22, 1, 0.36, 1); transition: opacity .4s, transform .4s; }
+.ult-mini-pill .ult-mini-text { font-weight: 900; font-size: clamp(28px, 5.6vw, 50px); white-space: nowrap;
+  filter: drop-shadow(0 0 10px var(--glow, #f59e0b)); }
+.ult-mini-pill small { margin-top: 2px; padding: 1px 10px; border-radius: 999px; background: rgba(15, 23, 42, .88);
+  color: #fff; font-size: clamp(11px, 1.6vw, 13px); font-weight: 800; }
+.ult-mini-pill.out { opacity: 0; transform: translateY(10px); }
+
+/* 👀 관전 (11/27z9) */
+.spec-btn { background: #ddd6fe; color: #4c1d95; }
+.spec-btn:hover { background: #ede9fe; }
+.spec-tag { background: #ede9fe; color: #5b21b6; }
+
+/* 🎁 레벨업 보너스 룰렛이 레벨업 선택창(z-40) 위로 보이게 (11/30b) */
+#roulette-overlay { z-index: 45; }
+
+/* 🎁 보너스 황금 카드 줄 (11/30g, 11/30h: 가운데·글자 크기에 맞게) */
+.bonus-golden-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; } /* 11/30i: 뽑기 버튼은 정중앙, 스킵은 오른쪽 칸 */
+.bonus-golden-row::before { content: ''; }
+.bonus-golden-row.hidden { display: none; }
+.bonus-golden-row.bonus-off { visibility: hidden; pointer-events: none; } /* 11/30j: 없어도 자리 유지 */
+.bonus-golden-row .bonus-skip-btn { justify-self: start; margin-left: 14px; }
+.bonus-golden-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: 10px; border: 2px solid #b45309; font-weight: 900; font-size: 13px; color: #78350f; cursor: pointer;
+  background: linear-gradient(90deg, #fde68a, #fff7d6, #fcd34d); white-space: nowrap; }
+.bonus-golden-btn span { font-size: 11px; font-weight: 800; color: #92400e; }
+.bonus-golden-btn:hover { filter: brightness(1.05); }
+.bonus-skip-btn { padding: 2px 8px; border-radius: 8px; border: 2px solid #94a3b8; background: #f1f5f9; color: #475569;
+  font-weight: 800; font-size: 11px; cursor: pointer; }
+.bonus-skip-btn:hover { background: #e2e8f0; }
+
+/* 하단 HUD 배지: 넘치면 옆으로 숨지 말고 다음 줄로 (11/30k — 스탯이 안 보이던 문제) */
+#hud-skills-bar { flex-wrap: wrap; overflow: visible; row-gap: 3px; }
+
+/* ✏️ 낙서 모드 (11/30x, 11/30y: 주아, 11/30z: 형광펜 뺌) */
+body.doodle, body.doodle button, body.doodle input { font-family: 'Jua', 'Comic Sans MS', sans-serif !important; font-weight: 400 !important; }
+body.doodle { background: #f5f0e1; }
+body.doodle .arcade-card, body.doodle .arcade-btn { border-style: solid; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; }
+body.doodle #game-canvas { border-radius: 10px 16px 8px 14px; }

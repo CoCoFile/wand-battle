@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>완드 대전 (Wand Battle) — 시즌0: 마법의 혁명</title>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Jua&display=swap" rel="stylesheet" />
+  <!-- Tailwind: 로컬 빌드본 (오프라인 OK). 새 클래스 쓰면 tools/build-css.mjs 로 재빌드 -->
+  <link rel="stylesheet" href="css/tailwind.css?v=2026.11.30t1" />
+  <link rel="stylesheet" href="css/style.css?v=2026.11.30t1" />
+  <meta name="robots" content="noindex" />
+</head>
+<body class="flex flex-col items-center justify-center">
+
+  <!-- 알림 토스트 (alert() 대체) -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] pointer-events-none flex flex-col items-center gap-2"></div>
+
+  <!-- ========================================================================
+       1. 타이틀 화면 (솔로 / 온라인 방 생성 및 참가)
+       ======================================================================== -->
+  <div id="screen-title" class="w-full h-full flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="arcade-card rounded-2xl w-full max-w-2xl p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b-2 border-slate-200 pb-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-400 text-amber-900 text-[11px] font-extrabold mb-1">
+            🪄 AUTO-CAST WAND ARENA
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">완드 대전 <span class="text-orange-500">Wand Battle</span></h1>
+          <div class="mt-0.5 text-sm sm:text-base font-black tracking-tight"><span class="px-1.5 py-0.5 rounded-md bg-slate-900 text-amber-300 text-[11px] align-middle">SEASON 0</span> <span class="season-title">마법의 혁명</span></div>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">카드만 고르세요. 싸움은 알아서 합니다.</p>
+          <!-- 광기(없으면 만용) 1위 (모두에게 공개) -->
+          <div id="hard-champion" class="hidden mt-2 items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border-2 border-rose-400 text-rose-900 text-[11px] font-black"></div>
+        </div>
+        <!-- 계정: 로그아웃 상태(아이디만 or 아이디+비번) / 로그인 상태(유물) -->
+        <div class="w-full sm:w-52">
+          <label class="block text-[11px] font-extrabold text-slate-600 mb-1">아이디 <span id="id-hint" class="text-slate-400">(비번 없음)</span></label>
+          <div id="acc-out">
+            <input id="input-name" type="text" maxlength="10" placeholder="아이디 입력"
+                   class="w-full px-3 py-2 rounded-xl border-2 border-slate-900 text-sm font-bold bg-slate-50 focus:bg-white focus:outline-none" />
+            <input id="input-pw" type="password" maxlength="32" placeholder="비밀번호 (유물 쓰려면)" autocomplete="current-password"
+                   class="hidden w-full mt-1.5 px-3 py-1.5 rounded-xl border-2 border-slate-900 text-xs font-bold bg-slate-50 focus:bg-white focus:outline-none" />
+            <div id="acc-buttons" class="hidden grid grid-cols-2 gap-1 mt-1.5">
+              <button id="btn-login" class="arcade-btn py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-black cursor-pointer">로그인</button>
+              <button id="btn-register" class="arcade-btn py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-900 text-[11px] font-black cursor-pointer">가입</button>
+            </div>
+            <div id="recent-ids" class="flex flex-wrap gap-1 mt-1.5"></div>
+          </div>
+          <div id="acc-in" class="hidden flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-1 px-3 py-2 rounded-xl border-2 border-slate-900 bg-amber-50">
+              <span class="text-sm font-black text-slate-900 truncate">👤 <span id="acc-name"></span></span>
+              <button id="btn-logout" class="text-[10px] font-black text-slate-500 underline cursor-pointer shrink-0">로그아웃</button>
+            </div>
+            <button id="btn-relics" class="arcade-btn w-full py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-slate-900 text-xs font-black cursor-pointer">🎒 유물 <span id="acc-tickets"></span></button>
+            <div id="acc-status" class="text-[10px] font-bold text-slate-400 text-center"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 모드 선택 카드 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 솔로 아케이드 -->
+        <div class="rounded-xl border-2 border-slate-900 bg-orange-50/70 p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-slate-900">⚔️ 솔로 아케이드</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-orange-200 text-orange-900">스테이지 돌파</span>
+            </div>
+          </div>
+          <div id="difficulty-picker" class="grid grid-cols-2 gap-1.5">
+            <button data-diff="easy" class="diff-btn arcade-btn py-1.5 rounded-lg text-xs font-black cursor-pointer">쉬움</button>
+            <button data-diff="normal" class="diff-btn arcade-btn py-1.5 rounded-lg text-xs font-black cursor-pointer">중간</button>
+            <button data-diff="hard" class="diff-btn arcade-btn py-1.5 rounded-lg text-xs font-black cursor-pointer">어려움</button>
+            <button data-diff="hell" class="diff-btn arcade-btn py-1.5 rounded-lg text-xs font-black cursor-pointer">지옥</button>
+          </div>
+          <button id="btn-solo" class="arcade-btn w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-black text-sm sm:text-base cursor-pointer">
+            시작
+          </button>
+          <div id="solo-records" class="text-[11px] font-extrabold text-slate-600 text-center"></div>
+          <button id="btn-ranking" class="hidden arcade-btn w-full py-1.5 rounded-lg bg-white hover:bg-amber-50 text-slate-900 text-xs font-black cursor-pointer">🏆 랭킹</button>
+        </div>
+
+        <!-- 실시간 온라인 배틀 -->
+        <div class="rounded-xl border-2 border-slate-900 bg-sky-50/70 p-3.5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-base font-black text-slate-900">🌐 온라인</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-sky-200 text-sky-900">대전 · 파티</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btn-create-room" class="arcade-btn w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-sm cursor-pointer">
+              방 만들기
+            </button>
+            <div class="flex gap-1.5">
+              <input id="input-room-code" type="text" maxlength="12" placeholder="방 코드 입력"
+                     class="flex-1 min-w-0 px-3 py-2 rounded-xl border-2 border-slate-900 text-xs sm:text-sm font-extrabold uppercase bg-white focus:outline-none" />
+              <button id="btn-join-room" class="arcade-btn px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs sm:text-sm cursor-pointer">
+                입장
+              </button>
+            </div>
+          </div>
+          <div id="online-records" class="text-[11px] font-extrabold text-slate-600 text-center"></div>
+        </div>
+      </div>
+
+      <!-- 마법 도감 요약 -->
+      <div class="bg-slate-50 border-2 border-slate-900 rounded-xl p-2.5">
+        <div class="text-[11px] font-black text-slate-700 mb-1.5">마법 8종</div>
+        <div id="title-spell-list" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px] font-bold"></div>
+      </div>
+      <p id="telemetry-note" class="hidden text-[10px] font-semibold text-slate-400 text-center -mt-2">밸런스 조정을 위해 플레이 결과(아이디·난이도·스테이지·빌드)가 수집돼요</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. 온라인 대기실 화면
+       ======================================================================== -->
+  <div id="screen-lobby" class="hidden w-full h-full flex items-center justify-center p-3 sm:p-6">
+    <div class="arcade-card rounded-2xl w-full max-w-xl p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b-2 border-slate-200 pb-3">
+        <div>
+          <span class="text-xs font-extrabold text-sky-600">ONLINE BATTLE LOBBY</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">온라인 대기실</h2>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-100 border-2 border-slate-900 rounded-xl px-3 py-1.5">
+          <div>
+            <div class="text-[10px] font-extrabold text-slate-500">초대 코드</div>
+            <div id="lobby-room-code" class="text-sm sm:text-base font-black tracking-wider text-slate-900">------</div>
+          </div>
+          <button id="btn-copy-code" class="arcade-btn px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-xs font-black cursor-pointer">
+            복사
+          </button>
+        </div>
+      </div>
+
+      <!-- 모드 선택 (방장만 변경, 참가자는 보기만) -->
+      <div id="lobby-mode-row" class="flex flex-col sm:flex-row gap-2">
+        <div id="lobby-mode-picker" class="grid grid-cols-2 gap-1.5 flex-1">
+          <button data-mode="versus" class="mode-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">⚔️ 대전</button>
+          <button data-mode="party" class="mode-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">🤝 파티</button>
+        </div>
+        <div id="lobby-diff-picker" class="grid grid-cols-2 gap-1.5 flex-1">
+          <button data-diff="easy" class="diff-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">쉬움</button>
+          <button data-diff="normal" class="diff-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">중간</button>
+          <button data-diff="hard" class="diff-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">어려움</button>
+          <button data-diff="hell" class="diff-btn arcade-btn py-2 rounded-lg text-xs font-black cursor-pointer">지옥</button>
+        </div>
+      </div>
+
+      <!-- 방장 전용 옵션 -->
+      <div id="lobby-host-controls" class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border-2 border-slate-900 rounded-xl p-3">
+        <div class="flex items-center gap-2">
+          <button id="btn-add-bot" class="arcade-btn px-3 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-xs font-black cursor-pointer">
+            + 봇 추가
+          </button>
+          <button id="btn-rem-bot" class="arcade-btn px-3 py-1.5 rounded-lg bg-rose-200 hover:bg-rose-300 text-xs font-black cursor-pointer">
+            - 봇 제거
+          </button>
+        </div>
+        <label id="lbl-neutral-mobs" class="inline-flex items-center gap-2 text-xs font-extrabold text-slate-700 cursor-pointer">
+          <input id="chk-neutral-mobs" type="checkbox" checked class="w-4 h-4 accent-slate-900 rounded-sm" />
+          슬라임 등장
+        </label>
+        <label id="lbl-golden-only" class="inline-flex items-center gap-2 text-xs font-extrabold text-amber-700 cursor-pointer">
+          <input id="chk-golden-only" type="checkbox" class="w-4 h-4 accent-amber-500 rounded-sm" />
+          🃏 황카만 뽑기
+        </label>
+      </div>
+
+      <!-- 참가자 목록 -->
+      <div class="flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold text-slate-600">참가자 (최대 6명 · 관전은 따로)</div>
+          <button id="btn-spectate" class="arcade-btn spec-btn px-2.5 py-1 rounded-lg text-[11px] font-black cursor-pointer">👀 관전하기</button>
+        </div>
+        <div id="lobby-player-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto"></div>
+      </div>
+
+      <div id="lobby-status-msg" class="text-center text-xs font-bold text-slate-500">
+        방장 대기 중...
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="btn-leave-lobby" class="arcade-btn px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-sm cursor-pointer">
+          나가기
+        </button>
+        <button id="btn-start-online" class="arcade-btn flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-sm sm:text-base cursor-pointer">
+          게임 시작!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. 인게임 아레나 화면
+       ======================================================================== -->
+  <div id="screen-game" class="hidden w-full h-full flex flex-col justify-between p-2 sm:p-3 gap-2 max-w-6xl mx-auto">
+    <!-- 상단 HUD 바 -->
+    <div class="flex items-center justify-between gap-2 bg-white border-2 border-slate-900 rounded-xl px-3 py-1.5 shadow-xs shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="hud-mode-badge" class="px-2 py-0.5 rounded-lg bg-orange-500 text-white text-[11px] font-black shrink-0">SOLO</span>
+        <span id="hud-stage-info" class="text-xs sm:text-sm font-black text-slate-900 truncate">STAGE 1</span>
+        <span class="text-slate-300">|</span>
+        <span id="hud-alive-info" class="text-xs font-extrabold text-slate-600 shrink-0">생존 5</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-speed" class="hidden arcade-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black cursor-pointer" title="배속 (F)">
+          ⏩ x1
+        </button>
+        <button id="btn-manual-toggle" class="hidden arcade-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black cursor-pointer" title="솔로 수동조작 전환 (WASD/방향키 + 마우스)">
+          🕹️ 수동 OFF
+        </button>
+        <button id="btn-pause" class="hidden arcade-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black cursor-pointer" title="일시정지 (ESC / P)">
+          ⏸️
+        </button>
+        <button id="btn-doodle" class="arcade-btn px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-xs font-black cursor-pointer" title="낙서 모드 (공책 낙서 그림체) 켜기/끄기">✏️</button>
+        <button id="btn-sound" class="arcade-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-black cursor-pointer" title="효과음 켜기/끄기">
+          🔊 ON
+        </button>
+        <button id="btn-quit-game" class="arcade-btn px-2.5 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-xs font-black cursor-pointer">
+          나가기
+        </button>
+      </div>
+    </div>
+
+    <!-- 중앙 캔버스 아레나 영역 -->
+    <div id="canvas-wrap" class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden">
+      <canvas id="game-canvas" class="rounded-2xl border-[3px] border-slate-900 bg-white shadow-md block"></canvas>
+
+      <!-- 보스 HP바 (보스가 살아 있을 때만) -->
+      <div id="boss-bar" class="hidden pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[70%] max-w-xl">
+        <div class="bg-slate-900/90 border-2 border-purple-400 rounded-xl px-3 py-1.5 shadow-lg">
+          <div class="flex items-center justify-between text-white text-xs sm:text-sm font-black mb-1">
+            <span id="boss-bar-name" class="truncate">보스</span>
+            <span id="boss-bar-hp" class="text-purple-200 text-[11px] shrink-0 ml-2">100%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden">
+            <div id="boss-bar-fill" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-500 transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 👑 보스 필살기 배너: 황카 배너(화면 정중앙)와 안 겹치게 위쪽, 보스 HP바 바로 아래 -->
+      <div id="boss-ult-banner" class="hidden pointer-events-none absolute top-[68px] left-1/2 -translate-x-1/2 z-[25] w-[80%] max-w-lg">
+        <div class="boss-ult-band rounded-lg px-3 py-1.5 text-center animate-pop">
+          <span id="boss-ult-name" class="text-[11px] sm:text-xs font-black text-rose-200"></span>
+          <div id="boss-ult-text" class="text-base sm:text-xl font-black text-white tracking-tight"></div>
+        </div>
+      </div>
+
+      <!-- 📊 파티 딜량표 (실시간) -->
+      <div id="dmg-meter" class="hidden pointer-events-none absolute top-2 right-2 z-[20] w-44 sm:w-52 rounded-lg bg-white/85 border-2 border-slate-900 px-2 py-1.5"></div>
+
+      <!-- ⏸️ 파티: 방장이 일시정지 -->
+      <div id="paused-banner" class="hidden pointer-events-none absolute inset-0 z-[35] flex items-center justify-center bg-slate-900/40">
+        <div class="px-5 py-3 rounded-2xl bg-slate-900/95 border-2 border-white text-white text-base sm:text-lg font-black">⏸️ 방장이 일시정지함</div>
+      </div>
+
+      <!-- 대형 연출 배너 (멈춰! / 한방 컷 ㅋㅋ / 혼돈! 파괴! 망각! / 똥!똥!똥!) -->
+      <div id="ult-mini" class="pointer-events-none"></div>
+      <div id="gold-flash" class="hidden pointer-events-none absolute inset-0 z-20 rounded-xl"></div>
+      <div id="dramatic-banner" class="hidden pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-30 px-4">
+        <div id="dramatic-text" class="dramatic-outline text-4xl sm:text-6xl font-black tracking-tight text-center animate-pop">
+          멈춰!
+        </div>
+        <div id="dramatic-sub" class="mt-2 px-3 py-1 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-extrabold"></div>
+      </div>
+
+      <!-- 황금 카드 슬롯 룰렛 오버레이 -->
+      <div id="roulette-overlay" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-30 w-[90%] max-w-sm">
+        <div class="bg-slate-900/95 border-2 border-amber-400 rounded-2xl p-3 text-center shadow-xl">
+          <div id="roulette-head" class="text-[11px] font-black text-amber-300 tracking-wider mb-1">🃏 GOLDEN CARD ROULETTE</div>
+          <div id="roulette-reel" class="py-2 px-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-base sm:text-lg font-black text-slate-900">
+            🎰 추첨 중...
+          </div>
+          <div id="roulette-sub" class="text-[11px] font-bold text-slate-300 mt-1">대박? 똥?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 플레이어 상태 & 온라인 고정 선택창 영역 -->
+    <div class="flex flex-col gap-1.5 shrink-0">
+      <!-- HP / XP / 보유 스킬 바 -->
+      <div class="bg-white border-2 border-slate-900 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+        <div class="flex items-center gap-2 flex-1 min-w-0 sm:min-w-[45%]">
+          <span id="hud-lv-text" class="px-2 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-black shrink-0">Lv.1</span>
+          <!-- HP Bar (11/30l: HP:EXP = 3:2 폭) -->
+          <div class="min-w-0" style="flex: 3 1 0">
+            <div class="flex justify-between text-[10px] font-extrabold text-slate-600 mb-0.5">
+              <span>HP</span>
+              <span id="hud-hp-text">120 / 120</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-900">
+              <div id="hud-hp-bar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 100%"></div>
+            </div>
+          </div>
+          <!-- XP Bar -->
+          <div class="min-w-0" style="flex: 2 1 0">
+            <div class="flex justify-between text-[10px] font-extrabold text-slate-600 mb-0.5">
+              <span>EXP</span>
+              <span>NEXT</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden border border-slate-900">
+              <div id="hud-xp-bar" class="h-full bg-amber-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 보유 마법 뱃지 목록 -->
+        <div id="hud-skills-bar" class="flex items-center gap-1 overflow-x-auto py-0.5 min-w-0 sm:max-w-[55%]"></div>
+      </div>
+
+      <!-- 온라인 모드 전용 고정 높이 하단 선택창 (화면 출렁임 방지) -->
+      <div id="online-bottom-dock" class="hidden bg-white border-2 border-slate-900 rounded-xl p-2 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black text-slate-800">⚡ 스킬 선택</span>
+            <span id="online-queue-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">대기 중</span>
+          </div>
+          <button id="btn-on-reroll" class="arcade-btn px-2.5 py-1 rounded-lg bg-amber-300 hover:bg-amber-200 text-xs font-black cursor-pointer">
+            🎲 리롤 (<span id="on-reroll-count">0</span>)
+          </button>
+        </div>
+        <div id="online-bonus-golden" class="bonus-golden-row bonus-off"><button class="bonus-golden-btn">🃏</button></div>
+        <div id="online-choice-slots" class="grid grid-cols-3 gap-2 h-[88px] sm:h-[104px]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. 솔로 모드 모달창 (3지선다 선택 / 스테이지 클리어 / 게임 오버)
+       ======================================================================== -->
+  <!-- 솔로 선택 모달 -->
+  <div id="modal-solo-choice" class="hidden fixed inset-0 z-40 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-xl p-4 sm:p-5 flex flex-col gap-3 animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 id="solo-choice-title" class="text-lg sm:text-xl font-black text-slate-900">레벨 업! 능력 선택</h3>
+          <p id="solo-choice-sub" class="text-xs font-bold text-slate-500"></p>
+        </div>
+        <button id="btn-solo-reroll" class="arcade-btn px-3 py-2 rounded-xl bg-amber-300 hover:bg-amber-200 text-xs sm:text-sm font-black shrink-0 cursor-pointer">
+          🎲 리롤 (<span id="solo-reroll-count">1</span>)
+        </button>
+      </div>
+      <div id="solo-bonus-golden" class="bonus-golden-row bonus-off"><button class="bonus-golden-btn">🃏</button></div>
+      <div id="solo-choice-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 솔로 스테이지 클리어 모달 -->
+  <div id="modal-solo-stage" class="hidden fixed inset-0 z-40 bg-slate-900/55 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-md p-5 text-center flex flex-col gap-3 animate-pop">
+      <div class="text-3xl">🏆</div>
+      <h3 id="stage-clear-title" class="text-xl font-black text-slate-900">STAGE 1 클리어!</h3>
+      <p id="stage-clear-desc" class="text-xs sm:text-sm font-bold text-slate-600">리롤 +1</p>
+      <button id="btn-next-stage" class="arcade-btn w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-sm sm:text-base cursor-pointer">
+        다음 스테이지 →
+      </button>
+    </div>
+  </div>
+
+  <!-- ⏸️ 일시정지 모달 (솔로 / 파티 방장) -->
+  <div id="modal-pause" class="hidden fixed inset-0 z-[45] bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-xs p-5 text-center flex flex-col gap-3 animate-pop">
+      <div class="text-3xl">⏸️</div>
+      <h3 class="text-xl font-black text-slate-900">일시정지</h3>
+      <p id="pause-desc" class="text-xs font-bold text-slate-500"></p>
+      <button id="btn-resume" class="arcade-btn w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-black text-sm cursor-pointer">계속하기</button>
+      <button id="btn-give-up" class="arcade-btn w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-900 font-black text-sm cursor-pointer">🏳️ 중단하기</button>
+    </div>
+  </div>
+
+  <!-- 솔로 게임 오버 모달 -->
+  <div id="modal-solo-over" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-md p-5 text-center flex flex-col gap-3 animate-pop">
+      <div id="solo-over-icon" class="text-3xl">💀</div>
+      <h3 id="solo-over-title" class="text-xl font-black text-slate-900">전투 불능!</h3>
+      <p id="solo-over-desc" class="text-xs sm:text-sm font-bold text-slate-600">STAGE 1</p>
+      <div id="solo-over-build" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5"></div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-solo-home" class="arcade-btn flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-sm cursor-pointer">
+          메인으로
+        </button>
+        <button id="btn-solo-retry" class="arcade-btn flex-1 py-3 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-black text-sm cursor-pointer">
+          다시 도전
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 솔로 엔딩 모달 (광기 제외, ENDING_STAGE 클리어) -->
+  <div id="modal-solo-ending" class="hidden fixed inset-0 z-40 bg-slate-900/70 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-md p-5 text-center flex flex-col gap-3 animate-pop">
+      <div class="text-4xl">🎉👑🎉</div>
+      <h3 id="solo-ending-title" class="text-xl font-black text-slate-900">대마왕 심규형 토벌!</h3>
+      <p id="solo-ending-desc" class="text-xs sm:text-sm font-bold text-slate-600"></p>
+      <p id="solo-ending-reward" class="text-xs sm:text-sm font-black text-amber-700"></p>
+      <div id="solo-ending-build" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5"></div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-ending-home" class="arcade-btn flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-sm cursor-pointer">
+          메인으로
+        </button>
+        <button id="btn-ending-retry" class="arcade-btn flex-1 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm cursor-pointer">
+          한 번 더
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏆 랭킹 모달 -->
+  <div id="modal-ranking" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 animate-pop max-h-[92dvh]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">🏆 솔로 랭킹</h3>
+        <button id="btn-ranking-close" class="arcade-btn px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-black cursor-pointer">닫기</button>
+      </div>
+      <div id="ranking-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+      <div id="ranking-list" class="flex flex-col gap-1 overflow-y-auto min-h-[200px]"></div>
+      <div id="ranking-hint" class="text-[10px] font-bold text-slate-400 text-center"></div>
+    </div>
+  </div>
+
+  <!-- 🎒 유물 모달 (타이틀에서 열림) -->
+  <div id="modal-relics" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-lg p-4 sm:p-5 flex flex-col gap-3 animate-pop max-h-[92dvh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">🎒 내 유물</h3>
+        <button id="btn-relics-close" class="arcade-btn px-3 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-xs font-black cursor-pointer">닫기</button>
+      </div>
+      <div id="relic-hearts" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5"></div>
+      <div class="flex items-center gap-2">
+        <div id="relic-reel" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-50 border-2 border-amber-400 text-center text-sm font-black text-slate-900">🎟 뽑기권 0장</div>
+        <button id="btn-relic-draw" class="arcade-btn px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-sm font-black cursor-pointer">뽑기!</button>
+      </div>
+      <div class="text-[11px] font-black text-slate-600">장착 <span id="relic-eq-count">0</span> / 3 · 눌러서 장착/해제 · 솔로·파티에만 적용</div>
+      <div id="relic-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- 온라인 경기 종료 모달 -->
+  <div id="modal-on-over" class="hidden fixed inset-0 z-40 bg-slate-900/60 flex items-center justify-center p-3">
+    <div class="arcade-card rounded-2xl w-full max-w-md p-5 text-center flex flex-col gap-3 animate-pop">
+      <div class="text-3xl">👑</div>
+      <h3 id="on-over-title" class="text-xl font-black text-slate-900">경기 종료!</h3>
+      <div id="on-over-dmg" class="hidden bg-white border-2 border-slate-900 rounded-xl p-2.5 text-left"></div>
+      <div id="on-over-build" class="bg-slate-50 border-2 border-slate-200 rounded-xl p-2.5"></div>
+      <p id="on-over-hint" class="text-[11px] font-bold text-slate-400">재경기는 방장이 시작해요</p>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-on-exit" class="arcade-btn flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-sm cursor-pointer">
+          나가기
+        </button>
+        <button id="btn-on-rematch" class="arcade-btn flex-1 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-black text-sm cursor-pointer">
+          재경기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ?v= 는 캐시 꼬임 방지용 (버전 바꿀 때 CONFIG.GAME_VERSION 과 같이 올리기: tools/bump-version.py) -->
+  <!-- 스크립트 로드 순서 중요: 위 파일이 정의한 전역 객체를 아래 파일이 사용 (type=module 아님 → 더블클릭 실행 가능) -->
+  <script>window.WB_TEST=true</script>
+  <script src="js/core/utils.js?v=2026.11.30t1"></script>
+  <script src="js/core/sfx.js?v=2026.11.30t1"></script>
+  <script src="js/core/profile.js?v=2026.11.30t1"></script>
+  <script src="js/core/telemetry.js?v=2026.11.30t1"></script>
+  <script src="js/core/relics.js?v=2026.11.30t1"></script>
+  <script src="js/core/account.js?v=2026.11.30t1"></script>
+  <script src="js/core/ranking.js?v=2026.11.30t1"></script>
+  <script src="js/config.js?v=2026.11.30t1"></script>
+  <script src="js/spells/spells.js?v=2026.11.30t1"></script>
+  <script src="js/spells/casters.js?v=2026.11.30t1"></script>
+  <script src="js/spells/shield.js?v=2026.11.30t1"></script>
+  <script src="js/spells/barrier.js?v=2026.11.30t1"></script>
+  <script src="js/spells/combos.js?v=2026.11.30t1"></script>
+  <script src="js/spells/combos2.js?v=2026.11.30t1"></script>
+  <script src="js/spells/blades.js?v=2026.11.30t1"></script>
+  <script src="js/spells/boss.js?v=2026.11.30t1"></script>
+  <script src="js/spells/choices.js?v=2026.11.30t1"></script>
+  <script src="js/spells/ultimates.js?v=2026.11.30t1"></script>
+  <script src="js/engine/engine.js?v=2026.11.30t1"></script>
+  <script src="js/engine/combat.js?v=2026.11.30t1"></script>
+  <script src="js/engine/solo.js?v=2026.11.30t1"></script>
+  <script src="js/engine/party.js?v=2026.11.30t1"></script>
+  <script src="js/engine/online.js?v=2026.11.30t1"></script>
+  <script src="js/engine/update.js?v=2026.11.30t1"></script>
+  <script src="js/net/net.js?v=2026.11.30t1"></script>
+  <script src="js/net/match.js?v=2026.11.30t1"></script>
+  <script src="js/render/render.js?v=2026.11.30t1"></script>
+  <script src="js/render/doodle.js?v=2026.11.30t1"></script>
+  <script src="js/render/draw-char.js?v=2026.11.30t1"></script>
+  <script src="js/ui/ui.js?v=2026.11.30t1"></script>
+  <script src="js/ui/input.js?v=2026.11.30t1"></script>
+  <script src="js/main.js?v=2026.11.30t1"></script>
+</body>
+</html>
