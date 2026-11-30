@@ -39,7 +39,12 @@ const DEVPANEL = {
       <div class="dv-h">🧪 테스트 패널 <small>(솔로·방장만)</small><button data-a="close">✕</button></div>
       <div class="dv-s">
         <label><input type="checkbox" data-a="god" ${this.me()?.godMode ? 'checked' : ''}> 무적</label>
-        <label><input type="checkbox" data-a="nolv" ${this.me()?.noLevelUp ? 'checked' : ''}> 레벨업 막기</label>
+        <label><input type="checkbox" data-a="revive" ${this.me()?.reviveMode ? 'checked' : ''}> 죽으면 풀피 <b data-live="deaths">(사망 ${this.me()?.deaths || 0})</b></label><button data-a="d0">사망 0</button>
+      </div>
+      <div class="dv-s">레벨업:
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="normal" ${!this.me()?.noLevelUp && !this.me()?.lvHpOnly ? 'checked' : ''}> 정상</label>
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="hp" ${this.me()?.lvHpOnly ? 'checked' : ''}> 체력만 (선택창 X)</label>
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="off" ${this.me()?.noLevelUp ? 'checked' : ''}> 막기</label>
         <button data-a="lv" data-n="1">레벨 +1</button><button data-a="lv" data-n="5">+5</button>
         <button data-a="heal">풀피</button><button data-a="kill">적 전멸</button>
       </div>
@@ -130,6 +135,7 @@ const DEVPANEL = {
     const tu = this.el.querySelector('[data-live="tunes"]'); if (tu) tu.textContent = this.tunesHtml();
     const me = this.me();
     const set = (k, v) => { const e = this.el.querySelector(`[data-live="${k}"]`); if (e) e.textContent = v; };
+    set('deaths', `(사망 ${me?.deaths || 0})`);
     for (const id of Object.keys(CONFIG.MAGICS)) set('mg-' + id, me?.magics?.[id] || 0);
     for (const id of Object.keys(CONFIG.STATS)) set('st-' + id, me?.statCounts?.[id] ? `(${me.statCounts[id]})` : '');
   },
@@ -194,7 +200,12 @@ const DEVPANEL = {
     }
     if (!this.canSim() || !me || !w) return this.msg('게임 중(솔로 또는 온라인 방장)에만 돼요');
     if (a === 'god') { me.godMode = b.checked; return; }
-    if (a === 'nolv') { me.noLevelUp = b.checked; return this.msg(b.checked ? '레벨업 막음 (경험치 안 받음, 패널 레벨 +1 은 됨)' : '레벨업 다시 켬'); }
+    if (a === 'lvmode') {
+      me.noLevelUp = b.value === 'off'; me.lvHpOnly = b.value === 'hp';
+      return this.msg({ normal: '레벨업 정상', hp: '레벨업은 체력만 (선택창 없음)', off: '레벨업 막음 (경험치 안 받음, 패널 레벨 +1 은 됨)' }[b.value]);
+    }
+    if (a === 'revive') { me.reviveMode = b.checked; return this.msg(b.checked ? '죽으면 풀피로 다시 — 사망 횟수만 셈' : '죽으면 진짜 죽음'); }
+    if (a === 'd0') { me.deaths = 0; return this.refreshLive(); }
     if (a === 'lv') { const keep = me.noLevelUp; me.noLevelUp = false; for (let i = 0; i < Number(b.dataset.n); i++) ENGINE.grantXp(me, me.nextXp - me.xp + 1, w); me.noLevelUp = keep; return; }
     if (a === 'heal') { me.hp = me.maxHp; return; }
     if (a === 'kill') { for (const t of w.chars) if (t.alive && t.team !== me.team) ENGINE.damageChar(t, 1e12, me, w, true); return; }
