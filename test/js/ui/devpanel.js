@@ -39,6 +39,7 @@ const DEVPANEL = {
       <div class="dv-h">🧪 테스트 패널 <small>(솔로·방장만)</small><button data-a="close">✕</button></div>
       <div class="dv-s">
         <label><input type="checkbox" data-a="god" ${this.me()?.godMode ? 'checked' : ''}> 무적</label>
+        <label><input type="checkbox" data-a="nolv" ${this.me()?.noLevelUp ? 'checked' : ''}> 레벨업 막기</label>
         <button data-a="lv" data-n="1">레벨 +1</button><button data-a="lv" data-n="5">+5</button>
         <button data-a="heal">풀피</button><button data-a="kill">적 전멸</button>
       </div>
@@ -193,7 +194,8 @@ const DEVPANEL = {
     }
     if (!this.canSim() || !me || !w) return this.msg('게임 중(솔로 또는 온라인 방장)에만 돼요');
     if (a === 'god') { me.godMode = b.checked; return; }
-    if (a === 'lv') { for (let i = 0; i < Number(b.dataset.n); i++) ENGINE.grantXp(me, me.nextXp - me.xp + 1, w); return; }
+    if (a === 'nolv') { me.noLevelUp = b.checked; return this.msg(b.checked ? '레벨업 막음 (경험치 안 받음, 패널 레벨 +1 은 됨)' : '레벨업 다시 켬'); }
+    if (a === 'lv') { const keep = me.noLevelUp; me.noLevelUp = false; for (let i = 0; i < Number(b.dataset.n); i++) ENGINE.grantXp(me, me.nextXp - me.xp + 1, w); me.noLevelUp = keep; return; }
     if (a === 'heal') { me.hp = me.maxHp; return; }
     if (a === 'kill') { for (const t of w.chars) if (t.alive && t.team !== me.team) ENGINE.damageChar(t, 1e12, me, w, true); return; }
     if (a === 'mg') {
