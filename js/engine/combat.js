@@ -65,6 +65,7 @@ Object.assign(ENGINE, {
 
   damageChar(target, rawDmg, attacker, world, ignoreArmor = false) {
     if (!target || !target.alive) return;
+    if (target.godMode) return;                         // 🧪 테스트 패널 무적
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
