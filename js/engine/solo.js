@@ -73,11 +73,16 @@ Object.assign(ENGINE, {
     const atP = ([base, inc]) => base + inc * (eff - 1);
     const allies = w.chars.filter((c) => c.alive && c.team === 1 && !c.isSmallMob);
     const extra = Math.max(0, allies.length - 1); // 파티 인원 추가분
-    const isBossStage = stage % B.boss.every === 0;
+    // 🖤 광기 마지막 9단계 (991~999): 30단계 묶음이 끝나고 남는 구간 → 대마왕만 (11/30r)
+    const finale = !!(D.maxStage && stage > D.maxStage - (D.maxStage % (D.enrageEvery || 30)));
+    if (finale && stage === D.maxStage - (D.maxStage % (D.enrageEvery || 30)) + 1) {
+      UI.broadcastDramatic('👑 최후의 구간', '#7f1d1d', `${D.maxStage}단계까지 대마왕만 나옵니다`, 'ult');
+    }
+    const isBossStage = finale || stage % B.boss.every === 0;
     const baseCount = isBossStage
-      ? Math.floor(at(B.mage.bossStageCount))
+      ? Math.min(B.mage.bossStageMax || 99, Math.floor(at(B.mage.bossStageCount)))
       : Math.min(B.mage.countMax, Math.floor(at(B.mage.count)));
-    const enemyCount = Math.round(baseCount * (1 + CONFIG.PARTY.enemyCountPer * extra));
+    const enemyCount = finale ? 0 : Math.round(baseCount * (1 + CONFIG.PARTY.enemyCountPer * extra));
     const farFromAllies = () => {
       for (let tries = 0; tries < 12; tries++) {
         const x = rand(120, CONFIG.W - 120);
@@ -143,7 +148,7 @@ Object.assign(ENGINE, {
     }
 
     // 작은 슬라임 (공격 안 함, 처치 시 회복 구슬)
-    for (let s = 0; s < B.slime.count; s++) {
+    for (let s = 0; s < (finale ? 0 : B.slime.count); s++) {
       w.chars.push(this.makeChar({
         id: `slime_${stage}_${s}_${Date.now()}`,
         name: '작은 슬라임',
