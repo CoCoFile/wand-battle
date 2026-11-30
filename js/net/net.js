@@ -273,7 +273,7 @@ const NET = {
     } else if (msg.type === 'dramatic') {
       UI.showDramatic(msg.text, msg.color, msg.sub || '', msg.style || '');
     } else if (msg.type === 'roulette') {
-      UI.playRoulette(msg.label, msg.tone, msg.twist === true);
+      UI.playRoulette(msg.label, msg.tone, msg.twist === true, msg.bonus === true);
     } else if (msg.type === 'ultMini') {
       UI.showUltMini(msg.text, msg.color, msg.who || '');
     } else if (msg.type === 'bossUlt') {

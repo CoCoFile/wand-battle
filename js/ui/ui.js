@@ -143,7 +143,7 @@ const UI = {
   },
 
   // 🎰 룰렛 (11/27z3): 빨리 돌다가 점점 느려지며 멈춤. tone: win / jackpot / bust, twist: 똥에 멈췄다가 뒤집힘
-  playRoulette(finalLabel, tone = 'win', twist = false) {
+  playRoulette(finalLabel, tone = 'win', twist = false, bonus = false) {
     const ov = $('#roulette-overlay');
     const reel = $('#roulette-reel');
     const sub = $('#roulette-sub');
@@ -158,6 +158,8 @@ const UI = {
     ov.classList.remove('hidden');
     reel.className = reel.className.replace(/\broulette-\w+\b/g, '').trim();
     sub.textContent = '대박? 똥?';
+    const head = $('#roulette-head');
+    if (head) head.textContent = bonus ? '🎁 레벨업 보너스! 황금 카드' : '🃏 GOLDEN CARD ROULETTE';
     const land = (text, cls) => {
       reel.textContent = text;
       reel.classList.remove('roulette-win', 'roulette-jackpot', 'roulette-bust', 'animate-pop');

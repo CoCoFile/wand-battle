@@ -130,3 +130,6 @@ html, body {
 .spec-btn { background: #ddd6fe; color: #4c1d95; }
 .spec-btn:hover { background: #ede9fe; }
 .spec-tag { background: #ede9fe; color: #5b21b6; }
+
+/* 🎁 레벨업 보너스 룰렛이 레벨업 선택창(z-40) 위로 보이게 (11/30b) */
+#roulette-overlay { z-index: 45; }

@@ -120,7 +120,17 @@ Object.assign(SPELLS, {
     return 'stat';
   },
 
-  resolveGoldenCard(c, world) {
+  // 🎁 레벨업 보너스 (11/30b): 레벨업 카드를 고른 뒤 일정 확률로 황금 카드 룰렛 한 번 더 (고른 카드와 별개)
+  maybeLevelBonus(c, world, chosen) {
+    if (!c || c.isSmallMob) return;
+    if (ENGINE.mode === 'online' && ENGINE.goldenOnly) return;   // 황카만 모드는 이미 전부 황카
+    if (chosen && chosen.type === 'golden') return;             // 방금 황카 골랐으면 룰렛 겹치지 않게
+    if (Math.random() >= (CONFIG.LEVEL_BONUS_GOLDEN || 0)) return;
+    if (c.isBot) { this.resolveGoldenCard(c, world, true); return; }
+    setTimeout(() => { if (ENGINE.world === world) this.resolveGoldenCard(c, world, true); }, 350);
+  },
+
+  resolveGoldenCard(c, world, bonus = false) {
     const kind = this.rollGolden();
     const ultKeys = Object.keys(CONFIG.ULTIMATES);
     const pickedUlt = ultKeys[randInt(0, ultKeys.length - 1)];
@@ -145,10 +155,10 @@ Object.assign(SPELLS, {
     const tone = kind === 'jackpot' ? 'jackpot' : (kind === 'poop' || kind === 'enrage' || kind === 'snail') ? 'bust' : 'win';
 
     if (c.isLocal) {
-      UI.playRoulette(label, tone, kind === 'twist');
+      UI.playRoulette(label, tone, kind === 'twist', bonus);
     } else if (!c.isBot && typeof NET !== 'undefined' && NET.active && NET.isHost) {
       // 참가자 화면에서도 룰렛이 돌고 멈춘 뒤 결과 공개 (11/27z7: 전엔 결과 배너가 바로 떠서 미리 보였음)
-      NET.sendToPeer(c.id, { type: 'roulette', label, tone, twist: kind === 'twist' });
+      NET.sendToPeer(c.id, { type: 'roulette', label, tone, twist: kind === 'twist', bonus });
     }
     const tell = (text, color, sub) => { // 본인에게 큰 배너
       if (c.isLocal) UI.showDramatic(text, color, sub);

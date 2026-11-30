@@ -1,4 +1,5 @@
 // 🫧 보호막 (상시 유지형, 11/27q): 최대 HP의 일부만큼 받는 피해를 먼저 흡수 (방어력 계산 뒤)
+// 11/30b: + 켜져 있는 동안 받는 피해 감소(barrierArmor) + 상시 체력 재생
 // 다 깨지면 주변 적에게 폭발 피해 → delay초 뒤(레벨·쿨타임 카드로 빨라짐) 다시 꽉 참
 // 흡수는 combat.js damageChar 에서. 파괴 광선(즉사)은 못 막음
 
@@ -6,16 +7,21 @@ Object.assign(SPELLS, {
   barrierCfg(c) {
     const B = CONFIG.BARRIER;
     const lv = c.magics?.barrier || 0;
+    const em = ENGINE.isStageMode() && c.team !== 1 ? B.enemyMult : 1;   // 솔로·파티의 적은 방어·회복 절반
     return {
       max: Math.round(c.maxHp * Math.min(B.capMax, B.cap[0] + B.cap[1] * lv)),
-      delay: Math.max(B.delayMin, B.delay[0] - B.delay[1] * lv) * (c.cdrMult || 1)
+      delay: Math.max(B.delayMin, B.delay[0] - B.delay[1] * lv) * (c.cdrMult || 1),
+      armor: Math.min(B.armorMax, B.armor[0] + B.armor[1] * lv) * em,        // 🛡️ 켜져 있는 동안 받는 피해 감소
+      regen: Math.min(B.regenMax, B.regen[0] + B.regen[1] * lv) * em         // 💚 초당 최대 HP 비율 회복 (상시)
     };
   },
 
   updateBarrier(c, dt, world) {
-    if (!((c.magics?.barrier || 0) > 0)) { c.barrier = 0; c.barrierMax = 0; return; }
+    if (!((c.magics?.barrier || 0) > 0)) { c.barrier = 0; c.barrierMax = 0; c.barrierArmor = 0; return; }
     const cfg = this.barrierCfg(c);
     c.barrierMax = cfg.max;
+    c.barrierArmor = c.barrier > 0 ? cfg.armor : 0;
+    if (c.alive && c.hp < c.maxHp) c.hp = Math.min(c.maxHp, c.hp + c.maxHp * cfg.regen * dt); // 💚 체젠
     if (c.barrier == null) c.barrier = cfg.max;             // 처음 얻으면 바로 꽉 참
     if (c.barrier > cfg.max) c.barrier = cfg.max;
     if (c.barrierCd > 0) {

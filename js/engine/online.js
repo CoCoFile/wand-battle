@@ -11,6 +11,7 @@ Object.assign(ENGINE, {
 
     SPELLS.applyChoice(c, chosen, this.world);
     c.choiceQueue.shift();
+    if (!item.isInitial) SPELLS.maybeLevelBonus(c, this.world, chosen);   // 🎁 레벨업 보너스 황카
 
     if (c.initialDrafts > 0) {
       c.initialDrafts--;

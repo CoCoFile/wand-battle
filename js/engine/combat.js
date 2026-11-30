@@ -26,7 +26,9 @@ Object.assign(ENGINE, {
       } else if (this.mode === 'online') {   // (🃏 황카만 뽑기 모드면 generateChoices 가 황금 카드 3장을 줌)
         if (c.isBot) {
           const botChoices = SPELLS.generateChoices(c);
-          SPELLS.applyChoice(c, botChoices[randInt(0, botChoices.length - 1)], world);
+          const pick = botChoices[randInt(0, botChoices.length - 1)];
+          SPELLS.applyChoice(c, pick, world);
+          SPELLS.maybeLevelBonus(c, world, pick);
         } else {
           c.choiceQueue.push({
             isInitial: false,
@@ -63,7 +65,7 @@ Object.assign(ENGINE, {
   damageChar(target, rawDmg, attacker, world, ignoreArmor = false) {
     if (!target || !target.alive) return;
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
-    const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0))) * (1 + shred);
+    const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
     const beforeBarrier = finalDmg;
     if (!ignoreArmor && target.barrier > 0) finalDmg = SPELLS.absorbBarrier(target, finalDmg, world, attacker); // 🫧 보호막 먼저

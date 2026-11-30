@@ -246,6 +246,7 @@ Object.assign(ENGINE, {
       this.soloInitialDrafts--;
     } else if (this.soloPendingLevels > 0) {
       this.soloPendingLevels--;
+      SPELLS.maybeLevelBonus(player, this.world, choice);   // 🎁 레벨업 보너스 황카
     }
     UI.updateHUD();
     this.openNextSoloChoice();
