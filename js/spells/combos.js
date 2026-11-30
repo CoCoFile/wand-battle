@@ -62,7 +62,7 @@ Object.assign(SPELLS, {
       if (t === 0) { c.comboTiers[cb.id] = 0; continue; }   // 3개 밖으로 밀려나면 다시 들어올 때 또 알림
       if (t > old) {
         c.comboTiers[cb.id] = t;
-        const sub = t >= 4 ? `각성! ${cb.awaken} (12초마다)` : `조합 Lv.${this.comboTierLv(t)}`;
+        const sub = t >= 4 ? `광기! ${cb.awaken} (12초마다)` : `조합 Lv.${this.comboTierLv(t)}`;
         if (world) world.texts.push({ x: c.x, y: c.y - c.r - 30, text: `${cb.name}!`, color: cb.color, life: 1.6 });
         if (c.isBot) continue;
         if (c.isLocal) UI.showDramatic(`${cb.icon} ${cb.name}`, cb.color, sub);
