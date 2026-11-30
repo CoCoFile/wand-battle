@@ -5,14 +5,39 @@
 
 Object.assign(SPELLS, {
   // ── 기본 ──
+  // 조합 단계 (켜져 있는 것만). 11/30u: 동시에 켜지는 조합은 가장 센 3개만 (CONFIG.COMBO_MAX)
   comboTier(c, id) {
+    if (!c || !c.magics) return 0;
+    if (c.team !== 1 && !c.isBoss && ENGINE.isStageMode()) return 0; // 11/30t: 솔로·파티 일반 몹은 조합 X (보스만)
+    const top = this.comboTop(c);
+    return top.has(id) ? this.comboRawTier(c, id) : 0;
+  },
+
+  // 조건만 보면 몇 단계인지 (켜짐 제한 무시)
+  comboRawTier(c, id) {
     const cb = this.comboDef(id);
     if (!cb || !c.magics) return 0;
-    if (c.team !== 1 && !c.isBoss && ENGINE.isStageMode()) return 0; // 11/30t: 솔로·파티 일반 몹은 조합 X (보스만)
     const lv = Math.min(c.magics[cb.a] || 0, c.magics[cb.b] || 0);
     let t = 0;
     CONFIG.COMBO_TIERS.forEach((need, i) => { if (lv >= need) t = i + 1; });
     return t;
+  },
+
+  // 켜질 조합: 단계 높은 순 → 같으면 두 마법 레벨 합 큰 순 → 같으면 목록 순서. 마법 레벨이 바뀔 때만 다시 계산
+  comboTop(c) {
+    const m = c.magics;
+    let sig = '';
+    for (const k in m) sig += k + m[k] + ',';
+    if (c._comboSig === sig && c._comboTop) return c._comboTop;
+    const list = [];
+    CONFIG.COMBOS.forEach((cb, i) => {
+      const t = this.comboRawTier(c, cb.id);
+      if (t > 0) list.push({ id: cb.id, t, sum: (m[cb.a] || 0) + (m[cb.b] || 0), i });
+    });
+    list.sort((a, b) => b.t - a.t || b.sum - a.sum || a.i - b.i);
+    c._comboTop = new Set(list.slice(0, CONFIG.COMBO_MAX || 3).map((x) => x.id));
+    c._comboSig = sig;
+    return c._comboTop;
   },
 
   comboDef(id) {
@@ -34,6 +59,7 @@ Object.assign(SPELLS, {
     for (const cb of CONFIG.COMBOS) {
       const t = this.comboTier(c, cb.id);
       const old = c.comboTiers[cb.id] || 0;
+      if (t === 0) { c.comboTiers[cb.id] = 0; continue; }   // 3개 밖으로 밀려나면 다시 들어올 때 또 알림
       if (t > old) {
         c.comboTiers[cb.id] = t;
         const sub = t >= 4 ? `각성! ${cb.awaken} (12초마다)` : `조합 Lv.${this.comboTierLv(t)}`;
