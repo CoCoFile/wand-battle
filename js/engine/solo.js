@@ -198,16 +198,20 @@ Object.assign(ENGINE, {
     if (this.soloInitialDrafts > 0 || this.soloPendingLevels > 0) return;
     if (this.soloNextStageTimer > 0) return; // 이미 넘어가는 중
     const D = CONFIG.DIFFICULTY[this.difficulty] || {};
-    if (D.ending && this.stage >= CONFIG.ENDING_STAGE) { // 🎉 엔딩
+    const finalHell = D.maxStage && this.stage >= D.maxStage;  // 🖤 광기 999 돌파 → '내가 졌다' (11/30o)
+    if ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 엔딩
       this.paused = true;
       this.runEnded = true;
       const me = this.getLocalChar();
-      const r = PROFILE.submit(PROFILE.currentId(), 'solo', this.difficulty, CONFIG.ENDING_STAGE + 1, me.lv);
+      const endStage = (finalHell ? D.maxStage : CONFIG.ENDING_STAGE) + 1;
+      const r = PROFILE.submit(PROFILE.currentId(), 'solo', this.difficulty, endStage, me.lv);
       TELEMETRY.record(me, { mode: 'solo', cleared: true });
-      RANKING.submit({ difficulty: this.difficulty, stage: CONFIG.ENDING_STAGE + 1, lv: me.lv, cleared: true });
+      RANKING.submit({ difficulty: this.difficulty, stage: endStage, lv: me.lv, cleared: true });
       const frag = ACCOUNT.addFragment(this.difficulty); // 💛 심장 조각
-      $('#solo-ending-title').textContent = D.winText || '대마왕 심규형 토벌!';
-      $('#solo-ending-desc').textContent = `${D.label} · 대마왕 심규형 토벌 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`;
+      $('#solo-ending-title').textContent = finalHell ? D.finalText : (D.winText || '대마왕 심규형 토벌!');
+      $('#solo-ending-desc').textContent = finalHell
+        ? `${D.label} · STAGE ${D.maxStage} 돌파 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`
+        : `${D.label} · 대마왕 심규형 토벌 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`;
       UI.renderBuildSummary($('#solo-ending-build'), me);
       $('#solo-ending-reward').textContent = frag ? `+1 ${frag.icon} ${frag.name}` : (ACCOUNT.enabled() ? '로그인하면 심장 조각을 모아 유물을 뽑을 수 있어요' : '');
       $('#modal-solo-ending').classList.remove('hidden');

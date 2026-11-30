@@ -125,9 +125,10 @@ Object.assign(ENGINE, {
     const remain = world.chars.filter((c) => c.alive && c.team !== 1);
     if (remain.length === 0) {
       const D = CONFIG.DIFFICULTY[this.difficulty] || {};
-      if (D.ending && this.stage >= CONFIG.ENDING_STAGE) { // 🎉 파티 엔딩
-        const title = `🎉 ${D.winText || '대마왕 심규형 토벌!'}`;
-        const desc = `${D.label} · 대마왕 심규형 토벌`;
+      const finalHell = D.maxStage && this.stage >= D.maxStage;  // 🖤 광기 999 돌파 (11/30o)
+      if ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 파티 엔딩
+        const title = finalHell ? `🏳️ ${D.finalText}` : `🎉 ${D.winText || '대마왕 심규형 토벌!'}`;
+        const desc = finalHell ? `${D.label} · STAGE ${D.maxStage} 돌파` : `${D.label} · 대마왕 심규형 토벌`;
         NET.broadcast({ type: 'gameover', title, desc, cleared: true });
         UI.showOnlineGameOver(title, desc, true);
         return;

@@ -689,7 +689,7 @@ const UI = {
       const id = PROFILE.currentId();
       const players = (ENGINE.world?.chars || []).filter((c) => !c.isSmallMob && (!ENGINE.isParty() || c.team === 1)).length || 1;
       if (ENGINE.isParty()) {
-        ENGINE.recordIsNew = PROFILE.submit(id, 'party', ENGINE.difficulty, cleared ? CONFIG.ENDING_STAGE + 1 : Math.max(1, ENGINE.stage), me?.lv || 1).isNew;
+        ENGINE.recordIsNew = PROFILE.submit(id, 'party', ENGINE.difficulty, cleared ? ((CONFIG.DIFFICULTY[ENGINE.difficulty] || {}).maxStage || CONFIG.ENDING_STAGE) + 1 : Math.max(1, ENGINE.stage), me?.lv || 1).isNew;
         TELEMETRY.record(me, { mode: 'party', cleared, players, result: quit ? 'quit' : '' });
         if (cleared) {
           const frag = ACCOUNT.addFragment(ENGINE.difficulty); // 💛💙 파티 엔딩 조각 (각자)
