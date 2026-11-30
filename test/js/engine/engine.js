@@ -138,7 +138,7 @@ const ENGINE = {
     const isBoss = !!opts.isBoss;
     const r = isSmallMob ? CONFIG.SLIME_R : isBoss ? CONFIG.BOSS_R : CONFIG.HEAD_R;
     const maxHp = opts.maxHp || 120;
-    const magics = isSmallMob ? {} : Object.assign({ laser: 1 }, opts.magics || {});
+    const magics = (isSmallMob || opts.noBaseLaser) ? Object.assign({}, opts.magics || {}) : Object.assign({ laser: 1 }, opts.magics || {}); // noBaseLaser: 사람 플레이어 (11/30z5: 기본 레이저 없음)
     const cooldowns = {};
     for (const mid of Object.keys(magics)) {
       if (mid !== 'shield') cooldowns[mid] = rand(0.1, 0.45);
