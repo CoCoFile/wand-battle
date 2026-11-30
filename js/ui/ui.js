@@ -222,8 +222,9 @@ const UI = {
   // 🎁 보너스 황금 카드 줄 (레벨업 선택창 위): [🃏 눌러서 뽑기] [스킵]
   renderBonusGolden(el, show, onTake) {
     if (!el) return;
-    if (!show) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+    // 11/30j: 자리는 항상 차지 (생기고 사라질 때 선택창 크기가 왔다갔다 안 하게) — 없을 땐 투명
     el.classList.remove('hidden');
+    el.classList.toggle('bonus-off', !show);
     el.innerHTML = `
       <button data-bonus="take" class="bonus-golden-btn gold-card-glow animate-pop">🃏 보너스 황금 카드! <span>눌러서 뽑기</span></button>
       <button data-bonus="skip" class="bonus-skip-btn">스킵</button>`;
