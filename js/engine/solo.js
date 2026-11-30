@@ -259,6 +259,7 @@ Object.assign(ENGINE, {
       this.pickSoloChoice(idx);
     });
     UI.renderBonusGolden($('#solo-bonus-golden'), this.soloBonusGolden, (take) => this.takeSoloBonus(take));
+    UI.lockChoices($('#solo-choice-cards'), this.soloBonusGolden);
     $('#modal-solo-choice').classList.remove('hidden');
   },
 
@@ -266,6 +267,7 @@ Object.assign(ENGINE, {
     const player = this.getLocalChar();
     const choice = this.soloCurrentChoices[idx];
     if (!player || !choice) return;
+    if (this.soloBonusGolden) return;   // 🃏 11/30t8: 보너스 황카 떴으면 뽑기/스킵 먼저
 
     SPELLS.applyChoice(player, choice, this.world);
     if (this.soloInitialDrafts > 0) {
@@ -284,6 +286,7 @@ Object.assign(ENGINE, {
     if (!player || !this.soloBonusGolden) return;
     this.soloBonusGolden = false;
     UI.renderBonusGolden($('#solo-bonus-golden'), false);
+    UI.lockChoices($('#solo-choice-cards'), false);
     if (take) SPELLS.resolveGoldenCard(player, this.world, true);
   },
 
