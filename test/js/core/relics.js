@@ -40,7 +40,7 @@ const RELICS = {
       else if (id === 'herb') c.regen = (c.regen || 0) + x;
       else if (id === 'coffee') rb.cdr = x;
       else if (id === 'lens') rb.area = x;
-      else if (id === 'heart') { c.maxHp += x; c.hp = c.maxHp; }
+      else if (id === 'heart') { c.maxHp += x; c.hp = c.maxHp; c.hpPerLvBonus = x / 40; }   // 11/30z27: 레벨업마다 +1/2/3
       else if (id === 'coin') { c.extraRerolls = (lv >= 3 ? 2 : 1); c.goldenBonus = lv >= 2 ? 0.05 : 0; }
       else if (id === 'shoes') c.speed *= 1 + x / 100;
       else if (id === 'book') c.xpMult = 1 + x / 100;
