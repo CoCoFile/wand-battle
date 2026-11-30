@@ -18,6 +18,7 @@ Object.assign(ENGINE, {
         world.rings.push({ x: c.x, y: c.y, r: c.r, maxR: c.r + 52, life: 0.38, maxLife: 0.38, color: '#f59e0b' });
         world.texts.push({ x: c.x, y: c.y - c.r - 18, text: 'LEVEL UP', color: '#d97706', life: 1.0 });
       }
+      if (c.lvHpOnly) continue;                     // 🧪 테스트 패널: 레벨업은 체력만 (선택창 없음)
 
       if (this.mode === 'solo' && c.isLocal) {
         this.soloPendingLevels++;
@@ -109,6 +110,12 @@ Object.assign(ENGINE, {
       });
     }
 
+    if (target.hp <= 0 && target.reviveMode) {      // 🧪 테스트 패널: 죽으면 풀피로 다시 (사망 횟수만 셈)
+      target.deaths = (target.deaths || 0) + 1;
+      target.hp = target.maxHp;
+      if (world) world.texts.push({ x: target.x, y: target.y - target.r - 26, text: `💀×${target.deaths}`, color: '#dc2626', life: 1.4 });
+      return;
+    }
     if (target.hp <= 0) {
       target.hp = 0;
       target.alive = false;
