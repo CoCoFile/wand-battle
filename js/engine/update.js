@@ -24,6 +24,7 @@ Object.assign(ENGINE, {
     SPELLS.updateBossWarns(w, dt);
     SPELLS.updateClones(w, dt);   // 👥 분신술
     SPELLS.updateComboTimers(w, dt);   // 🔗 조합 예약 효과
+    SPELLS.updateTox(w, dt);           // ☠️ 조합 중독 (지속 피해)
     this.updateEffects(w, dt);
   },
 
@@ -278,6 +279,7 @@ Object.assign(ENGINE, {
       if (dist(p.x, p.y, t.x, t.y) <= p.expR + t.r) this.damageChar(t, p.dmg * 0.65, attacker, w);
     }
     SPELLS.onExplosion(attacker, w, p.x, p.y, p.expR, p.dmg * 0.65); // 🔗 조합 (불!화염!폭발! / 독불 화염병)
+    SPELLS.onFireBlast(attacker, w, p.x, p.y, p.expR, p.dmg * 0.65); // 🔗 증기 폭발
   },
 
   // 독/빙결 플라스크가 떨어진 자리에 장판 생성
@@ -322,6 +324,7 @@ Object.assign(ENGINE, {
             p.vx = Math.cos(ang) * spd;
             p.vy = Math.sin(ang) * spd;
             if (dist(p.x, p.y, owner.x, owner.y) <= owner.r + p.r) {
+              SPELLS.onBoomerangCatch(owner, p, w);           // 🔗 불 부메랑 / 분열 부메랑 / 회수 방패
               w.projs.splice(i, 1);
               continue;
             }
@@ -407,6 +410,7 @@ Object.assign(ENGINE, {
                 this.damageChar(splash, p.dmg * 0.65, attacker, w);
               }
             }
+            SPELLS.onFireBlast(attacker, w, p.x, p.y, p.expR, p.dmg * 0.65); // 🔗 증기 폭발 (직격)
             w.projs.splice(i, 1);
             removed = true;
             break;
@@ -423,6 +427,7 @@ Object.assign(ENGINE, {
           } else if (p.kind === 'scatter') {
             // 💥 산탄 파편이 적에 닿으면 작은 폭발 (주변 다른 적 60%, 11/27k). noBlast = 조합 가시·파편(폭발 없음)
             if (!p.noBlast) {
+              SPELLS.onScatterHit(attacker, t, w, p);           // 🔗 우박 / 독침 산탄
               w.rings.push({ x: p.x, y: p.y, r: 6, maxR: p.expR, life: 0.2, maxLife: 0.2, color: '#78716c' });
               SPELLS.spawnParticles(w, p.x, p.y, '#a8a29e', 6, 150);
               for (const sp of w.chars) {

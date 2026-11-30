@@ -2,7 +2,7 @@
 // 크기·속도·체력·이름은 여기서 조정. ※ 마법별 피해·속도 등 수치는 js/spells/casters.js, 쿨타임은 js/spells/spells.js(baseCooldown)에 있음
 
 const CONFIG = {
-  GAME_VERSION: '2026.11.30l', // 11/30l: HP바:경험치바 폭 3:2 / 11/30k: 하단 HUD에 스탯 표시(아이콘×장수), 배지 짧게·줄바꿈, 화면 칸 크기 바뀌면 캔버스 맞춤 / 11/30j: 보너스 황카 줄 자리 고정(선택창 크기 안 흔들림) / 11/30i: 보너스 황카 버튼 정중앙, 스킵은 오른쪽 / 11/30h: 기본 선택지 속 황카 제거(보너스 줄로만, 10%+금화), 보너스 버튼 가운데·작게 / 11/30g: 보너스 황카를 레벨업 선택창 위 카드로(누르면 룰렛/스킵), 체력 재생 카드 2.5→5 / 11/30f: 계정 adminRev(관리자 변경 덮어쓰기 방지) / 11/30e: 칭호 스타일 blood(붉은 그라데이션), 서버 resetRanking·giveGaepaTitle / 11/30d: 보호막 받는 피해 감소 제거 / 11/30c: 보호막 흡수 Lv1 30% → Lv8 100% / 11/30b: 레벨업 보너스 황카 8%, 보호막 상향(방어·체젠 추가) / 11/30a: 황카 보상 안 들어오던 버그(죽은 상태면 결과 버림 → 죽어도 지급) / 11/27z9: 👀 온라인 관전(대기실 관전하기, 경기 중 입장은 자동 관전→다음 판 참가, 최대 12명) / 11/27z8: 레이저 부메랑 빔 유도 제거(튕긴 방향/옆), 빔 ×0.2·×0.42 / 11/27z7: 룰렛 결과 미리 안 보이게(유물 목록은 멈춘 뒤 반영·감속 룰렛, 황카는 참가자도 룰렛 후 공개) / 11/27z6: 궁극기 아래 알림 = 큰 배너와 같은 테두리 글씨(28~50px), 최대 2개 / 11/27z5: 궁극기 아래 알림 중간 크기(18~28px) / 11/27z4: 궁극기 처음(×n 처음)만 크게, 이후 화면 아래 작게 / 11/27z3: 황카 개편(궁30 잭팟5 스탯30 반전5 / 똥15 적분노8 느림보7), 궁극기 ☄️하늘이 무너진다!·👥분신술!, 룰렛 감속·잭팟 번쩍·궁극기 화면 어둡게, 폰 위 잘림·1위 배너 줄바꿈 / 11/27z2: 레이저 벽 맞으면 불꽃, 레이저 부메랑 빔 굵기=내 레이저·벽까지 / 11/27z: 레이저 부메랑 벽 튕길 때마다 레이저(부메랑마다, 빔 ×0.17) / 11/27y: 3조합 딜 폭발 버그(화염병 추가폭발 적수² → 1번, 조합 장판엔 냉동독 ×2 안 겹침) / 11/27x: 시즌0 마법의 혁명, 조합 딜 상향(불폭발 제외), 텔레메트리 조합 / 11/27w: 황카 35/35/30 / 11/27v: 황카 모드 = 선택지 3장 전부 황금 카드 / 11/27u: 참가 안정화(재시도·방장 재연결·게임 중 대기) / 11/27t: 온라인 끊김 개선(보간·데이터 1/3·json), 레이저 부메랑 보라 빔 / 11/27s: 온라인 1.5배속, 황카만 뽑기 모드, 파티 딜량표 / 11/27r: 🔗 조합 시스템 / 11/27q: 보호막 추가 / 11/27p: 칼날 안 깨짐, 적 투사체 지움 / 11/27n: 마력 방패 삭제 → 회전 칼날(최대 3, 닿으면 깨짐, 투사체 막음), 쉼터 적 ×0.92 / 11/27m: 리롤 원래대로(스테이지마다 +1) / 11/27k: 부메랑 방패 관통, 산탄 폭발 / 11/27j: 적·적 장판 눈 편한 색 / 11/27i: 궁극기 중복 ×n, 황카 똥 30%·스탯 20% / 11/27h: 황카 궁극기 스탯 영향(멈춰! 제외) / 11/27g: 부메랑 벽 난반사 후 늦게 귀환 / 11/27f: 장판 중첩 피해 제거 / 11/27e: 빙결 딜 절반 / 11/27d: 부메랑 빠르게·멀리·벽 반사 / 11/27c: 마법 7종 평균딜 맞춤 / 11/27b: 리롤 한 판 1번(금화 2번), 스탯 카드 수치 숨김 / 11/27a: 스탯 덧셈/수렴, 빙결 장판·회전 칼날, 보스 필살기, 만용 30엔딩 + 광기(무한)  // 밸런스 바꿀 때마다 올리기 (수집 데이터에서 버전별 비교용)
+  GAME_VERSION: '2026.11.30m', // 11/30m: 🔗 대규모 — 조합 20종 추가(마법 8종 모든 2개 조합 28종, combos2.js) / 11/30l: HP바:경험치바 폭 3:2 / 11/30k: 하단 HUD에 스탯 표시(아이콘×장수), 배지 짧게·줄바꿈, 화면 칸 크기 바뀌면 캔버스 맞춤 / 11/30j: 보너스 황카 줄 자리 고정(선택창 크기 안 흔들림) / 11/30i: 보너스 황카 버튼 정중앙, 스킵은 오른쪽 / 11/30h: 기본 선택지 속 황카 제거(보너스 줄로만, 10%+금화), 보너스 버튼 가운데·작게 / 11/30g: 보너스 황카를 레벨업 선택창 위 카드로(누르면 룰렛/스킵), 체력 재생 카드 2.5→5 / 11/30f: 계정 adminRev(관리자 변경 덮어쓰기 방지) / 11/30e: 칭호 스타일 blood(붉은 그라데이션), 서버 resetRanking·giveGaepaTitle / 11/30d: 보호막 받는 피해 감소 제거 / 11/30c: 보호막 흡수 Lv1 30% → Lv8 100% / 11/30b: 레벨업 보너스 황카 8%, 보호막 상향(방어·체젠 추가) / 11/30a: 황카 보상 안 들어오던 버그(죽은 상태면 결과 버림 → 죽어도 지급) / 11/27z9: 👀 온라인 관전(대기실 관전하기, 경기 중 입장은 자동 관전→다음 판 참가, 최대 12명) / 11/27z8: 레이저 부메랑 빔 유도 제거(튕긴 방향/옆), 빔 ×0.2·×0.42 / 11/27z7: 룰렛 결과 미리 안 보이게(유물 목록은 멈춘 뒤 반영·감속 룰렛, 황카는 참가자도 룰렛 후 공개) / 11/27z6: 궁극기 아래 알림 = 큰 배너와 같은 테두리 글씨(28~50px), 최대 2개 / 11/27z5: 궁극기 아래 알림 중간 크기(18~28px) / 11/27z4: 궁극기 처음(×n 처음)만 크게, 이후 화면 아래 작게 / 11/27z3: 황카 개편(궁30 잭팟5 스탯30 반전5 / 똥15 적분노8 느림보7), 궁극기 ☄️하늘이 무너진다!·👥분신술!, 룰렛 감속·잭팟 번쩍·궁극기 화면 어둡게, 폰 위 잘림·1위 배너 줄바꿈 / 11/27z2: 레이저 벽 맞으면 불꽃, 레이저 부메랑 빔 굵기=내 레이저·벽까지 / 11/27z: 레이저 부메랑 벽 튕길 때마다 레이저(부메랑마다, 빔 ×0.17) / 11/27y: 3조합 딜 폭발 버그(화염병 추가폭발 적수² → 1번, 조합 장판엔 냉동독 ×2 안 겹침) / 11/27x: 시즌0 마법의 혁명, 조합 딜 상향(불폭발 제외), 텔레메트리 조합 / 11/27w: 황카 35/35/30 / 11/27v: 황카 모드 = 선택지 3장 전부 황금 카드 / 11/27u: 참가 안정화(재시도·방장 재연결·게임 중 대기) / 11/27t: 온라인 끊김 개선(보간·데이터 1/3·json), 레이저 부메랑 보라 빔 / 11/27s: 온라인 1.5배속, 황카만 뽑기 모드, 파티 딜량표 / 11/27r: 🔗 조합 시스템 / 11/27q: 보호막 추가 / 11/27p: 칼날 안 깨짐, 적 투사체 지움 / 11/27n: 마력 방패 삭제 → 회전 칼날(최대 3, 닿으면 깨짐, 투사체 막음), 쉼터 적 ×0.92 / 11/27m: 리롤 원래대로(스테이지마다 +1) / 11/27k: 부메랑 방패 관통, 산탄 폭발 / 11/27j: 적·적 장판 눈 편한 색 / 11/27i: 궁극기 중복 ×n, 황카 똥 30%·스탯 20% / 11/27h: 황카 궁극기 스탯 영향(멈춰! 제외) / 11/27g: 부메랑 벽 난반사 후 늦게 귀환 / 11/27f: 장판 중첩 피해 제거 / 11/27e: 빙결 딜 절반 / 11/27d: 부메랑 빠르게·멀리·벽 반사 / 11/27c: 마법 7종 평균딜 맞춤 / 11/27b: 리롤 한 판 1번(금화 2번), 스탯 카드 수치 숨김 / 11/27a: 스탯 덧셈/수렴, 빙결 장판·회전 칼날, 보스 필살기, 만용 30엔딩 + 광기(무한)  // 밸런스 바꿀 때마다 올리기 (수집 데이터에서 버전별 비교용)
   // 플레이 기록 수집 주소 (구글 Apps Script 웹 앱 /exec URL). 비워두면 수집 안 함
   TELEMETRY_URL: 'https://script.google.com/macros/s/AKfycbyCRCqR5cZPodxsXFBUpEwNUSXvQBr1qMMGUGpo5E41HJxSlZWXWgDIqgjhjf8iHdieVQ/exec',
 
@@ -209,8 +209,52 @@ const CONFIG = {
     { id: 'bladeboom',   a: 'boomerang', b: 'blades',    name: '칼춤 부메랑',     icon: '🪃🗡️', color: '#7c3aed', awaken: '칼날 지옥' },
     { id: 'thorns',      a: 'barrier',   b: 'blades',    name: '가시 갑옷',       icon: '🫧🗡️', color: '#0891b2', awaken: '고슴도치' },
     { id: 'prism',       a: 'laser',     b: 'scatter',   name: '프리즘',          icon: '⚡▲', color: '#db2777', awaken: '무지개 감옥' },
-    { id: 'laserboom',   a: 'boomerang', b: 'laser',     name: '레이저 부메랑',   icon: '🪃⚡', color: '#2563eb', awaken: '회전 레이저 원반' }
+    { id: 'laserboom',   a: 'boomerang', b: 'laser',     name: '레이저 부메랑',   icon: '🪃⚡', color: '#2563eb', awaken: '회전 레이저 원반' },
+    // ── 11/30m: 남은 20쌍 (combos2.js) ──
+    { id: 'lasfire',        a: 'laser',     b: 'fireball',  name: '열선 폭격',   icon: '⚡🔥', color: '#ea580c', awaken: '태양광 집속' },
+    { id: 'lastox',         a: 'laser',     b: 'poison',    name: '부식 광선',   icon: '⚡🧪', color: '#16a34a', awaken: '부식의 빛' },
+    { id: 'lasblade',       a: 'laser',     b: 'blades',    name: '광검',        icon: '⚡🗡️', color: '#ca8a04', awaken: '거대 광검' },
+    { id: 'lasbarrier',     a: 'laser',     b: 'barrier',   name: '반사막',      icon: '⚡🫧', color: '#0e7490', awaken: '거울성' },
+    { id: 'steam',          a: 'fireball',  b: 'frost',     name: '증기 폭발',   icon: '🔥🧊', color: '#64748b', awaken: '열충격' },
+    { id: 'fireboom',       a: 'fireball',  b: 'boomerang', name: '불 부메랑',   icon: '🔥🪃', color: '#dc2626', awaken: '불의 고리' },
+    { id: 'fireblade',      a: 'fireball',  b: 'blades',    name: '화염 칼날',   icon: '🔥🗡️', color: '#c2410c', awaken: '불칼 회오리' },
+    { id: 'firebarrier',    a: 'fireball',  b: 'barrier',   name: '화염 장막',   icon: '🔥🫧', color: '#d97706', awaken: '태양의 방패' },
+    { id: 'frostboom',      a: 'frost',     b: 'boomerang', name: '빙결 원반',   icon: '🧊🪃', color: '#0369a1', awaken: '빙하 회오리' },
+    { id: 'frostblade',     a: 'frost',     b: 'blades',    name: '서리 칼날',   icon: '🧊🗡️', color: '#0ea5e9', awaken: '얼음 폭풍' },
+    { id: 'hail',           a: 'frost',     b: 'scatter',   name: '우박',        icon: '🧊▲', color: '#38bdf8', awaken: '블리자드' },
+    { id: 'frostbarrier',   a: 'frost',     b: 'barrier',   name: '얼음 갑옷',   icon: '🧊🫧', color: '#0891b2', awaken: '빙벽' },
+    { id: 'toxboom',        a: 'poison',    b: 'boomerang', name: '독 부메랑',   icon: '🧪🪃', color: '#4d7c0f', awaken: '독 폭풍' },
+    { id: 'toxblade',       a: 'poison',    b: 'blades',    name: '독 칼날',     icon: '🧪🗡️', color: '#15803d', awaken: '맹독 회전' },
+    { id: 'toxscatter',     a: 'poison',    b: 'scatter',   name: '독침 산탄',   icon: '🧪▲', color: '#65a30d', awaken: '독비' },
+    { id: 'toxbarrier',     a: 'poison',    b: 'barrier',   name: '독 보호막',   icon: '🧪🫧', color: '#047857', awaken: '역병의 성' },
+    { id: 'splitboom',      a: 'boomerang', b: 'scatter',   name: '분열 부메랑', icon: '🪃▲', color: '#7c3aed', awaken: '부메랑 폭우' },
+    { id: 'catchshield',    a: 'boomerang', b: 'barrier',   name: '회수 방패',   icon: '🪃🫧', color: '#6d28d9', awaken: '방패 원반' },
+    { id: 'bladeshard',     a: 'blades',    b: 'scatter',   name: '칼날 파편',   icon: '🗡️▲', color: '#475569', awaken: '칼비' },
+    { id: 'counterscatter', a: 'scatter',   b: 'barrier',   name: '반격 산탄',   icon: '▲🫧', color: '#57534e', awaken: '산탄 요새' }
   ],
+  // 새 조합 20종 수치 (각 마법 한 발 피해 baseDmg 의 배율. 배열 = 단계 1~4). combos2.js
+  COMBO2: {
+    lasfire: { blast: [0.5, 0.65, 0.8, 1.0], burn: 0.3 },
+    lastox: { tox: [1.5, 2.0, 4.2, 5.5], burst: 3 },
+    lasblade: { beam: 0.65 },
+    lasbarrier: { reflect: 1.8, burst: 1.5 },
+    steam: { mult: 0.75 },
+    fireboom: { trail: 0.3, catch: 1.0 },
+    fireblade: { blast: [0.7, 1.0, 1.3, 1.5] },
+    firebarrier: { ring: 1.5, aura: 1.0 },
+    frostboom: {},
+    frostblade: {},
+    hail: { shard: 0.6 },
+    frostbarrier: {},
+    toxboom: { tox: [1.2, 1.6, 2.1, 2.4], trail: 0.8 },
+    toxblade: { tox: [1.2, 1.8, 2.0, 2.0], extra: 1.2 },
+    toxscatter: { tox: [1, 1.8, 2.4, 2.6], shard: 0.6 },
+    toxbarrier: { tox: [2, 4, 5, 5], zone: 2 },
+    splitboom: { bounce: 0.5, ring: 0.5 },
+    catchshield: { boom: 2.5 },
+    bladeshard: { shard: 0.7, counter: 0.8 },
+    counterscatter: { shot: 1.8, ring: 1.0 }
+  },
 
   // ── 보호막 (11/27q, 방패 빠진 자리 유틸) ─────
   // 흡수량 = 최대 HP × min(capMax, cap[0] + cap[1]×Lv). 다 깨지면 주변 폭발 → delay초(×쿨감) 뒤 다시 꽉 참

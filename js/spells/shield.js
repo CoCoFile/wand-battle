@@ -49,7 +49,7 @@ Object.assign(SPELLS, {
       const bx = target.x + Math.cos(a) * g.R;
       const by = target.y + Math.sin(a) * g.R;
       if (dist(bx, by, px, py) <= g.L * 0.9 + 8) {
-        if (world) this.spawnParticles(world, px, py, '#cbd5e1', 5, 130); // 지워지는 연출 (칼날은 그대로)
+        if (world) { this.spawnParticles(world, px, py, '#cbd5e1', 5, 130); this.onBladeBlock(target, world, px, py); } // 지워지는 연출 (칼날은 그대로) + 🔗 칼날 파편
         return true;
       }
     }
