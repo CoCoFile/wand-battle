@@ -10,7 +10,7 @@ const SPELL_CASTERS = {
     const width = (6 + lv * 1.4) * c.areaMult;
     // 11/27c 평균딜 맞춤: 15+4.5lv → 45+5.4lv. 솔로·파티의 적은 예전 공식 그대로 (전원 레이저 기본 보유라)
     const enemySide = ENGINE.isStageMode() && c.team !== 1;
-    const LD = CONFIG.LASER_DMG;   // 11/30z6: 기본 레이저가 없어져서 플레이어 레이저 너프 (45+5.4lv → 25+5.4lv)
+    const LD = CONFIG.LASER_DMG;   // 플레이어 레이저 [기본, 레벨당] — 너프는 CONFIG.DMG_BAL.laser
     const dmg = (enemySide ? 15 + lv * 4.5 : LD[0] + lv * LD[1]) * c.atkMult * over;
     const step = spreadStep(shots, 0.13, Math.PI * 1.35);
     for (let i = 0; i < shots; i++) {

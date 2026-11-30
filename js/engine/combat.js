@@ -80,6 +80,8 @@ Object.assign(ENGINE, {
     if (target.godMode) return;                         // 🧪 테스트 패널 무적
     const tune = CONFIG.TUNE[this.dmgSrc];                // 🧪 기술별 피해 조정 (내 편만)
     if (tune && tune.dmg != null && attacker && this.isTuned(attacker)) rawDmg *= tune.dmg;
+    const bal = CONFIG.DMG_BAL[this.dmgSrc];               // ⚖️ 밸런스 배율 (플레이어 쪽만)
+    if (bal != null && attacker && (this.isStageMode() ? attacker.team === 1 : !attacker.isSmallMob)) rawDmg *= bal;
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
