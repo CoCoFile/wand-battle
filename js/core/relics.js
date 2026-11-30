@@ -37,10 +37,10 @@ const RELICS = {
       const x = this.value(id, lv);
       if (id === 'staff') rb.atk = x;
       else if (id === 'cloak') rb.armor = x;
-      else if (id === 'herb') c.regen = (c.regen || 0) + x;
+      else if (id === 'herb') c.regenPct = x / 100;   // 11/30z29: 초당 최대 HP의 x%
       else if (id === 'coffee') rb.cdr = x;
       else if (id === 'lens') rb.area = x;
-      else if (id === 'heart') { c.maxHp += x; c.hp = c.maxHp; }
+      else if (id === 'heart') { c.hpMult = 1 + x / 100; c.maxHp = Math.round(c.maxHp * c.hpMult); c.hp = c.maxHp; }   // 11/30z29: 최대 HP ×, 레벨업 HP 에도
       else if (id === 'coin') { c.extraRerolls = (lv >= 3 ? 2 : 1); c.goldenBonus = lv >= 2 ? 0.05 : 0; }
       else if (id === 'shoes') c.speed *= 1 + x / 100;
       else if (id === 'book') c.xpMult = 1 + x / 100;

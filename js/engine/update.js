@@ -61,8 +61,9 @@ Object.assign(ENGINE, {
       if (c.shredTimer > 0) { c.shredTimer = Math.max(0, c.shredTimer - dt); if (c.shredTimer === 0) c.shred = 0; } // 🧊 방깍
       if (c.poopTimer > 0) c.poopTimer = Math.max(0, c.poopTimer - dt);
 
-      if (c.regen > 0 && c.hp < c.maxHp) {
-        c.hp = Math.min(c.maxHp, c.hp + c.regen * dt);
+      const regenNow = (c.regen || 0) + c.maxHp * (c.regenPct || 0);   // 🍃 세계수의 잎 = 최대 HP 비율
+      if (regenNow > 0 && c.hp < c.maxHp) {
+        c.hp = Math.min(c.maxHp, c.hp + regenNow * dt);
       }
 
       // 튕겨나가는 중 (바운스 지뢰): 속도만큼 밀리고 점점 감속, 벽에 닿으면 반사
@@ -137,7 +138,12 @@ Object.assign(ENGINE, {
       if (!c.isSmallMob && (!this.isStageMode() || c.team === 1)) {
         for (let i = w.orbs.length - 1; i >= 0; i--) {
           const o = w.orbs[i];
-          if (dist(c.x, c.y, o.x, o.y) <= c.r + o.r + 10 + (c.pickupBonus || 0)) { // pickupBonus: 탐욕의 손아귀 유물
+          const od = dist(c.x, c.y, o.x, o.y), reach = c.r + o.r + 10;
+          if (c.pickupBonus > 0 && od > reach && od <= reach + c.pickupBonus) {   // 🧲 11/30z28: 손아귀 = 범위 안 구슬이 나한테 빨려옴
+            const step = Math.min(od - reach + 1, 520 * dt);
+            o.x += ((c.x - o.x) / od) * step; o.y += ((c.y - o.y) / od) * step;
+          }
+          if (dist(c.x, c.y, o.x, o.y) <= reach) { // 닿으면 흡수
             w.orbs.splice(i, 1);
             if (o.hp > 0) {
               c.hp = Math.min(c.maxHp, c.hp + o.hp);
