@@ -452,7 +452,7 @@ Object.assign(SPELLS, {
   }
   const origAwaken = SPELLS.awaken;
   SPELLS.awaken = function (c, cb, w) {
-    ENGINE.dmgSrc = 'c:' + cb.id;
+    ENGINE.dmgSrc = 'a:' + cb.id;   // 11/30z31: 광기 발동 딜은 a:조합 (따로 집계 + AWAKEN_POWER 배율)
     if (CONFIG.COMBO2[cb.id]) {
       if (!this.enemiesOf(c, w).length) return;
       w.shake = Math.max(w.shake || 0, 0.35);
