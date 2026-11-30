@@ -151,7 +151,7 @@ const UI = {
     if (typeof tone === 'boolean') tone = tone ? 'win' : 'bust';
 
     const samples = ['⏱ 멈춰!', '💩 꽝!', '⚡ 파괴 광선', '📈 스탯 +1', '☄️ 하늘이 무너진다!', '👹 적 분노!', '🌀 혼돈! 파괴! 망각!',
-      '💎 잭팟!', '👥 분신술!', '🐌 느림보!', '💥 폭발은 예술이다!', '💩 꽝!'];
+      '💎 잭팟!', '🌟 특급! 궁극기 2개', '👥 분신술!', '🐌 느림보!', '💥 폭발은 예술이다!', '💩 꽝!'];
     const gaps = [60, 60, 60, 60, 60, 60, 70, 80, 95, 115, 140, 170, 210, 260, 330];
     let tick = randInt(0, samples.length - 1);
     clearTimeout(this.rouletteTimer);

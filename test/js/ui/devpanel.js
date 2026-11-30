@@ -45,7 +45,7 @@ const DEVPANEL = {
     const M = CONFIG.MAGICS, S = CONFIG.STATS, U = CONFIG.ULTIMATES;
     const D = CONFIG.DIFFICULTY[ENGINE.difficulty] || {};
     const g = Object.keys(CONFIG.GOLDEN_ODDS);
-    const gName = { ult: '🎉 궁극기', jackpot: '💎 잭팟', stat: '📈 스탯', twist: '🎁 반전', poop: '💩 똥', enrage: '👹 적 분노', snail: '🐌 느림보' };
+    const gName = { ult: '🎉 궁극기', jackpot: '💎 잭팟', double: '🌟 특급(궁 2개)', stat: '📈 스탯', twist: '🎁 반전', poop: '💩 똥', enrage: '👹 적 분노', snail: '🐌 느림보' };
     this.el.innerHTML = `
       <div class="dv-h">🧪 테스트 패널 <small>(솔로·방장만)</small><button data-a="close">✕</button></div>
       <div class="dv-s">
