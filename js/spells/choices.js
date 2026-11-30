@@ -100,7 +100,7 @@ Object.assign(SPELLS, {
     const V = CONFIG.STAT_VALUES;
     if (id === 'atk') return V.atk * n;
     if (id === 'area') return V.area * n;
-    if (id === 'armor') return V.armorPer ? Math.min(V.armorMax, 1 - Math.pow(V.armorPer, n)) : V.armorMax * n / (n + V.armorK);
+    if (id === 'armor') return 1 - 1 / (1 + V.armorK * n);   // 11/30z23: 실질 체력 선형 (카드 1장 = +armorK)
     if (id === 'cdr') return V.cdrMax * n / (n + V.cdrK);
     return 0;
   },
@@ -115,9 +115,7 @@ Object.assign(SPELLS, {
     c.areaMult = c.baseArea * (1 + this.statParts(n('area'), 'area') + (rb.area || 0) / 100);
     const arm = 1 - (1 - c.baseArmor) * (1 - this.statParts(n('armor'), 'armor')) * (1 - (rb.armor || 0) / 100);
     c.armor = Math.min(V.armorMax, arm);
-    // 11/30z15: 85% 꽉 찬 뒤로 더 받은 방어력 카드는 한 방마다 고정 피해 감소 (최소 1은 들어감)
-    const capCards = V.armorPer ? Math.ceil(Math.log(1 - V.armorMax) / Math.log(V.armorPer)) : 99;
-    c.armorFlat = Math.max(0, n('armor') - capCards) * (V.armorFlat || 0);
+    c.armorFlat = 0;   // 11/30z23: 고정 감소 없앰
     const cdrRed = 1 - (1 - this.statParts(n('cdr'), 'cdr')) * (1 - (rb.cdr || 0) / 100);
     c.cdrMult = c.baseCdr * (1 - Math.min(V.cdrMax, cdrRed));
   },
