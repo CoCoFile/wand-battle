@@ -137,6 +137,7 @@ Object.assign(SPELLS, {
   // 💥 폭발이 일어났을 때 (화염구 폭발, 산탄 폭발, 보호막 팡). echo = 조합으로 생긴 폭발이면 true (재귀 방지)
   onExplosion(c, w, x, y, r, dmg, echo = false) {
     if (!c || echo) return;
+    ENGINE.hellEcho(c, w, x, y, r, dmg);                      // 😈 광기 '폭발 두 번'
     // 🔥▲ 불! 화염! 폭발!: 1단계 1번 더, 2단계 2번 더, 3단계 옆으로 번지는 연쇄 최대 5번
     const tb = this.comboTier(c, 'boom');
     if (tb > 0) {

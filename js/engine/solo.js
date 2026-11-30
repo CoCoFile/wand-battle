@@ -12,6 +12,7 @@ Object.assign(ENGINE, {
     this.userPaused = false;
     this.runEnded = false;
     this.localId = 'player';
+    this.resetHellMods();      // 😈 광기 특별 강화 초기화
     this.soloRerolls = 1;      // 🎲 시작 1장 + 스테이지 클리어마다 +1 (쌓임), 금화 유물 +1~2
     this.soloInitialDrafts = 3;
     this.soloPendingLevels = 0;
@@ -158,6 +159,7 @@ Object.assign(ENGINE, {
       }));
     }
 
+    for (const c of w.chars) if (c.team !== 1) this.applyHellMods(c); // 😈 특별 강화
     this.spawnBouncers(w); // 바운스 지뢰 새로 깔기
   },
 
@@ -221,7 +223,7 @@ Object.assign(ENGINE, {
     if (!D.ending && this.stage === CONFIG.ENDING_STAGE && D.winText) {
       UI.showDramatic(D.winText, '#dc2626', `${CONFIG.ENDING_STAGE}스테이지 돌파`); // 광기: 배너만, 계속 진행
     }
-    if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % 10 === 0) {
+    if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % (D.fragEvery || 10) === 0) { // 🖤 30단계마다 (11/30p)
       const frag = ACCOUNT.addFragment(this.difficulty); // 🖤 광기: 30 돌파 + 10스테이지마다
       if (frag) UI.toast(`+1 ${frag.icon} ${frag.name}`);
     }
@@ -298,9 +300,59 @@ Object.assign(ENGINE, {
     this.world.clones = [];
     this.world.bossTimers = [];
     this.world.comboTimers = [];
+    this.maybeHellMod(this.stage);   // 😈 31·61·91… 특별 강화
     this.spawnSoloStageEnemies(this.stage);
     $('#modal-solo-stage').classList.add('hidden');
     this.paused = false;
     UI.updateHUD();
+  },
+
+  // ── 😈 광기 특별 강화 (11/30p) ──
+  resetHellMods() { this.hellMods = {}; this.hellModLog = []; },
+
+  // n단계 시작 직전: 31·61·91… 이면 강화 하나 추가 + 알림
+  maybeHellMod(n) {
+    const D = CONFIG.DIFFICULTY[this.difficulty] || {};
+    if (!D.enrageEvery || n <= D.enrageEvery || (n - 1) % D.enrageEvery !== 0) return;
+    if (!this.hellMods) this.resetHellMods();
+    const pool = CONFIG.HELL_MODS;
+    const unused = pool.filter((m) => !this.hellMods[m.id]);
+    const src = unused.length ? unused : pool;           // 다 나오면 겹쳐서 또
+    const m = src[randInt(0, src.length - 1)];
+    this.hellMods[m.id] = (this.hellMods[m.id] || 0) + 1;
+    this.hellModLog.push(m.id);
+    const lvTxt = this.hellMods[m.id] > 1 ? ` (×${this.hellMods[m.id]})` : '';
+    UI.broadcastDramatic(`😈 특별 강화! ${m.icon}`, '#7f1d1d', m.text + lvTxt, 'ult');
+  },
+
+  hellMod(id) { return (this.hellMods && this.hellMods[id]) || 0; },
+
+  // 적 생성 직후 강화 적용 (체력·범위·쿨·속도). 탄막·폭발 두 번·처치 폭발은 시전/폭발/사망 때 확인
+  applyHellMods(c) {
+    if (!this.hellMods || c.team === 1 || c.isSmallMob || c.hellApplied) return;
+    c.hellApplied = true;                                   // 한 번만
+    const k = (id) => this.hellMod(id);
+    if (k('hp')) { c.maxHp = Math.round(c.maxHp * Math.pow(1.3, k('hp'))); c.hp = c.maxHp; }
+    if (k('area')) c.areaMult = (c.areaMult || 1) * Math.pow(1.25, k('area'));
+    if (k('cdr')) c.cdrMult = (c.cdrMult || 1) * Math.pow(0.85, k('cdr'));
+    if (k('speed')) c.speed = (c.speed || CONFIG.BASE_SPEED) * Math.pow(1.2, k('speed'));
+  },
+
+  isHellFoe(c) { return !!(c && this.hellMods && this.isStageMode() && c.team !== 1 && !c.isSmallMob); },
+
+  // 💥 '폭발 두 번': 적의 폭발이 0.3초 뒤 한 번 더 (단계 겹치면 그만큼 더)
+  hellEcho(c, w, x, y, r, dmg) {
+    if (!this.isHellFoe(c)) return;
+    const n = this.hellMod('echo');
+    for (let k = 1; k <= n; k++) SPELLS.comboLater(w, 0.3 * k, () => SPELLS.comboBlast(c, w, x, y, r, dmg, '#b91c1c'));
+  },
+
+  // 💣 '쓰러질 때 폭발': 0.6초 뒤 그 자리 폭발 (경고 링 먼저)
+  hellDeathBoom(t, w) {
+    if (!this.isHellFoe(t) || !this.hellMod('boom')) return;
+    const R = 95, dmg = (14 + this.stage * 0.25) * (CONFIG.DIFFICULTY[this.difficulty]?.enemyAtk || 1) * this.hellMod('boom');
+    const x = t.x, y = t.y, team = t.team, id = t.id;
+    w.rings.push({ x, y, r: 6, maxR: R, life: 0.6, maxLife: 0.6, color: '#dc2626' });
+    SPELLS.comboLater(w, 0.6, () => SPELLS.explodeAt(x, y, R, dmg, id, team, ++w.uidSeq, w, '#dc2626'));
   }
 });

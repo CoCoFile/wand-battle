@@ -411,6 +411,7 @@ Object.assign(ENGINE, {
               }
             }
             SPELLS.onFireBlast(attacker, w, p.x, p.y, p.expR, p.dmg * 0.65); // 🔗 증기 폭발 (직격)
+            this.hellEcho(attacker, w, p.x, p.y, p.expR, p.dmg * 0.65);     // 😈 광기 '폭발 두 번' (직격)
             w.projs.splice(i, 1);
             removed = true;
             break;

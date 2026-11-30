@@ -284,6 +284,7 @@ const UI = {
       if (ENGINE.mode !== 'online') return;
       const stageMode = ENGINE.isParty();
       $('#hud-stage-info').textContent = stageMode ? `STAGE ${Math.max(1, ENGINE.stage)}` : `ROOM ${NET.roomCode}`;
+      this.renderHellChip();
       $('#hud-alive-info').textContent = stageMode
         ? `적 ${w.chars.filter((c) => c.alive && c.team !== 1 && !c.isSmallMob).length}`
         : `생존 ${w.chars.filter((c) => c.alive && !c.isSmallMob).length}`;
@@ -318,6 +319,7 @@ const UI = {
       $('#hud-alive-info').textContent = `생존 ${aliveCount}`;
     }
 
+    this.renderHellChip();
     $('#hud-lv-text').textContent = `Lv.${me.lv}`;
     $('#hud-hp-text').textContent = `${Math.ceil(me.hp)} / ${Math.ceil(me.maxHp)}`;
     $('#hud-hp-bar').style.width = `${clamp((me.hp / me.maxHp) * 100, 0, 100)}%`;
@@ -346,6 +348,18 @@ const UI = {
         skillsBar.dataset.html = html;
       }
     }
+  },
+
+  // 😈 광기 특별 강화 단계: 위쪽 STAGE 옆에 '😈×n' (방장/솔로는 마우스 올리면 내용)
+  renderHellChip() {
+    const el = $('#hud-stage-info');
+    const D = CONFIG.DIFFICULTY[ENGINE.difficulty] || {};
+    if (!el || !D.enrageEvery || !(ENGINE.mode === 'solo' || ENGINE.isParty())) return;
+    const n = Math.max(0, Math.floor((Math.max(1, ENGINE.stage) - 1) / D.enrageEvery));
+    if (!n) { el.title = ''; return; }
+    el.textContent += ` · 😈×${n}`;
+    const log = ENGINE.hellModLog || [];
+    el.title = log.map((id) => (CONFIG.HELL_MODS.find((m) => m.id === id) || {}).text).filter(Boolean).join('\n');
   },
 
   // 📊 딜량표: 우리 팀(파티) 플레이어·봇 누적 피해, 많은 순

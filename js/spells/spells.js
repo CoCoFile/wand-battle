@@ -39,7 +39,7 @@ const SPELLS = {
     const wandLen = wandTipDist(c);
     const ox = c.x + Math.cos(c.angle) * wandLen;
     const oy = c.y + Math.sin(c.angle) * wandLen;
-    const shots = spellShotCount(lv);
+    const shots = spellShotCount(lv) + (ENGINE.isHellFoe(c) ? ENGINE.hellMod('shots') : 0); // 😈 탄막 +1
     // Lv.8부터는 모양·크기·한 발 피해는 Lv.7 그대로, 남는 레벨은 over 배율로만 (화력이 레벨에 비례하게, 11/27r)
     const lvEff = Math.min(lv, CONFIG.MAX_SHOTS - 1);
     const over = spellOverMult(lv) * spellLevelDamp(mid, lvEff);

@@ -18,6 +18,7 @@ Object.assign(ENGINE, {
     this.userPaused = false;
     this.quitFlag = false;
     this.stage = 0;
+    this.resetHellMods();      // 😈
     const w = this.createEmptyWorld();
     players.forEach((p, idx) => {
       const ang = (Math.PI * 2 * idx) / players.length;
@@ -78,6 +79,7 @@ Object.assign(ENGINE, {
     }
     w.chars = w.chars.filter((c) => c.alive || c.team === 1);
     w.projs = []; w.beams = []; w.waves = []; w.zones = []; w.warns = []; w.clones = []; w.bossTimers = []; w.comboTimers = [];
+    this.maybeHellMod(n);           // 😈 31·61·91… 특별 강화
     this.spawnSoloStageEnemies(n);
     UI.broadcastDramatic(`STAGE ${n}`, '#0f172a');
   },
@@ -138,7 +140,7 @@ Object.assign(ENGINE, {
       } else {
         UI.broadcastDramatic(`STAGE ${this.stage} 클리어!`, '#16a34a', '쓰러진 동료 부활');
       }
-      if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % 10 === 0) {
+      if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % (D.fragEvery || 10) === 0) { // 🖤 30단계마다
         // 🖤 참가자 각자 획득 (👀 관전자 제외)
         for (const p of NET.activePlayers()) if (!p.isBot && p.id !== this.localId) NET.sendToPeer(p.id, { type: 'fragment', diff: this.difficulty });
         if (this.getLocalChar()) {

@@ -95,6 +95,7 @@ Object.assign(ENGINE, {
       target.alive = false;
       SPELLS.spawnParticles(world, target.x, target.y, target.color, 18, 210);
       SPELLS.onKill(attacker, target, world); // 🔗 냉동 독살 3단계
+      this.hellDeathBoom(target, world);      // 😈 광기 '쓰러질 때 폭발'
 
       // 작은 슬라임 처치 시 구슬 드랍 (솔로는 난이도에 따라 회복 구슬 유지시간/없음)
       if (target.isSmallMob && world) {
