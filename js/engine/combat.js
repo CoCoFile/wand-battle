@@ -120,10 +120,10 @@ Object.assign(ENGINE, {
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
     if (!ignoreArmor && target.armorFlat > 0) finalDmg = Math.max(1, finalDmg - target.armorFlat);   // 🛡️ 방어력 85% 넘은 카드 = 고정 감소
-    // 🛡️ 한 방 상한 (11/30z11): 솔로·파티에서 내 편은 한 번에 최대체력의 HIT_CAP 까지만 (광기 후반 '한방 컷' 방지). 대전은 그대로
-    if (CONFIG.HIT_CAP && target.team === 1 && !target.isSmallMob && this.isStageMode()) finalDmg = Math.min(finalDmg, target.maxHp * CONFIG.HIT_CAP);
     const beforeBarrier = finalDmg;
     if (!ignoreArmor && target.barrier > 0) finalDmg = SPELLS.absorbBarrier(target, finalDmg, world, attacker); // 🫧 보호막 먼저
+    // 🛡️ 한 방 상한 (11/30z11): 솔로·파티 내 편은 한 번에 체력이 최대체력의 HIT_CAP 까지만 깎임. 11/30z25: 보호막 흡수 뒤 '체력으로 가는 몫'에만 (보호막은 다 받음). 대전은 그대로
+    if (CONFIG.HIT_CAP && finalDmg > 0 && target.team === 1 && !target.isSmallMob && this.isStageMode()) finalDmg = Math.min(finalDmg, target.maxHp * CONFIG.HIT_CAP);
     if (finalDmg <= 0) {
       if (world) world.texts.push({ x: target.x + rand(-14, 14), y: target.y - target.r - 6, text: `🫧${Math.round(beforeBarrier)}`, color: '#0891b2', life: 0.5 });
       return;
