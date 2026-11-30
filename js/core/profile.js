@@ -43,6 +43,7 @@ const PROFILE = {
 
   // 기록 제출 → { isNew, prev }
   submit(id, mode, diff, stage, lv) {
+    diff = CONFIG.DIFFICULTY[diff]?.base || diff;   // ♾️ 무한모드 기록은 만용으로
     const p = this.get(id);
     const key = `${mode}:${diff}`;
     const prev = p.records[key] || null;

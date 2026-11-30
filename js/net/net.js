@@ -282,6 +282,9 @@ const NET = {
       UI.showBossUlt(msg.name, msg.text, msg.icon);
     } else if (msg.type === 'gameover') {
       UI.showOnlineGameOver(msg.title, msg.desc, msg.cleared === true, msg.quit === true);
+    } else if (msg.type === 'endless') {   // ♾️ 방장이 무한모드 진입
+      if (CONFIG.DIFFICULTY[msg.difficulty]) ENGINE.difficulty = msg.difficulty;
+      ENGINE.onEndlessJoined();
     } else if (msg.type === 'back_lobby') {
       $('#modal-on-over').classList.add('hidden');
       UI.openLobby();

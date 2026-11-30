@@ -272,5 +272,7 @@ Object.assign(UI, {
 
     $('#btn-on-exit').addEventListener('click', () => NET.leaveRoom());
     $('#btn-on-rematch').addEventListener('click', () => NET.returnToLobby());
+    $('#btn-ending-endless').addEventListener('click', () => ENGINE.enterEndless());   // ♾️
+    $('#btn-on-endless').addEventListener('click', () => ENGINE.enterEndless());
   }
 });
