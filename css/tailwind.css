@@ -317,6 +317,12 @@
   .z-\[90\] {
     z-index: 90;
   }
+  .order-last {
+    order: 9999;
+  }
+  .col-span-2 {
+    grid-column: span 2 / span 2;
+  }
   .\!container {
     width: 100% !important;
     @media (width >= 40rem) {
@@ -457,9 +463,6 @@
   }
   .w-12 {
     width: calc(var(--spacing) * 12);
-  }
-  .w-24 {
-    width: calc(var(--spacing) * 24);
   }
   .w-44 {
     width: calc(var(--spacing) * 44);
@@ -1024,6 +1027,10 @@
     --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
     box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
+  .ring {
+    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
   .blur {
     --tw-blur: blur(8px);
     filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
@@ -1045,6 +1052,9 @@
   @media (hover: hover) {
     .hover\:bg-amber-50:hover {
       background-color: var(--color-amber-50);
+    }
+    .hover\:bg-amber-100:hover {
+      background-color: var(--color-amber-100);
     }
     .hover\:bg-amber-200:hover {
       background-color: var(--color-amber-200);
@@ -1094,11 +1104,11 @@
     outline-style: none;
   }
   @media (width >= 40rem) {
+    .sm\:order-none {
+      order: 0;
+    }
     .sm\:h-\[104px\] {
       height: 104px;
-    }
-    .sm\:w-32 {
-      width: calc(var(--spacing) * 32);
     }
     .sm\:w-52 {
       width: calc(var(--spacing) * 52);
@@ -1117,6 +1127,9 @@
     }
     .sm\:grid-cols-4 {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .sm\:grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
     }
     .sm\:flex-row {
       flex-direction: row;
