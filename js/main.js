@@ -23,6 +23,7 @@ function gameLoop(ts) {
     NET.smoothClient();   // 참가자: 스냅샷 사이 보간
   }
 
+  if (CONFIG.TEST_BUILD) DEVPANEL.apply(); // 🧪 패널 설정은 다시하기 해도 유지
   RENDER.draw();
   requestAnimationFrame(gameLoop);
 }
