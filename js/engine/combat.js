@@ -10,7 +10,7 @@ Object.assign(ENGINE, {
       c.xp -= c.nextXp;
       c.lv++;
       c.nextXp = Math.round(c.nextXp * CONFIG.XP.mult + CONFIG.XP.add);
-      c.maxHp += CONFIG.HP.perLevel + (c.hpPerLvBonus || 0);   // 🫀 거인의 심장: 레벨업 보너스
+      c.maxHp += CONFIG.HP.perLevel * (c.hpMult || 1);   // 🫀 거인의 심장: 레벨업 HP 에도 배율
       c.hp = c.maxHp; // 레벨업 시 최대 HP 증가 + 풀회복
 
       if (c.isLocal) SFX.play('levelup');

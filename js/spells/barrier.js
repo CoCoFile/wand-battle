@@ -27,7 +27,7 @@ Object.assign(SPELLS, {
     // 11/30z15: 안 깨진 보호막은 계속 천천히 참 — 초당 = 내 체력 재생량(체젠 카드·유물 + 보호막 자체 체젠) × regenShare
     const B = CONFIG.BARRIER;
     if (c.barrier > 0 && c.barrier < cfg.max) {
-      const hpRegen = (c.regen || 0) + c.maxHp * cfg.regen;
+      const hpRegen = (c.regen || 0) + c.maxHp * ((c.regenPct || 0) + cfg.regen);
       c.barrier = Math.min(cfg.max, c.barrier + hpRegen * (B.regenShare ?? 1) * dt);
     }
     if (c.barrierCd > 0) {
