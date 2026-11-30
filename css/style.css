@@ -155,16 +155,8 @@ html, body {
 /* 하단 HUD 배지: 넘치면 옆으로 숨지 말고 다음 줄로 (11/30k — 스탯이 안 보이던 문제) */
 #hud-skills-bar { flex-wrap: wrap; overflow: visible; row-gap: 3px; }
 
-/* ✏️ 낙서 모드 (11/30x, 11/30y: 주아 + 형광펜) */
+/* ✏️ 낙서 모드 (11/30x, 11/30y: 주아, 11/30z: 형광펜 뺌) */
 body.doodle, body.doodle button, body.doodle input { font-family: 'Jua', 'Comic Sans MS', sans-serif !important; font-weight: 400 !important; }
 body.doodle { background: #f5f0e1; }
 body.doodle .arcade-card, body.doodle .arcade-btn { border-style: solid; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; }
 body.doodle #game-canvas { border-radius: 10px 16px 8px 14px; }
-/* 형광펜: 큰 배너·궁극기 알림·룰렛 결과 뒤에 노란 줄 */
-body.doodle #dramatic-text, body.doodle .ult-mini-text {
-  background: linear-gradient(transparent 52%, rgba(250, 204, 21, 0.62) 52%, rgba(250, 204, 21, 0.62) 92%, transparent 92%);
-  padding: 0 0.2em; border-radius: 4px; filter: none !important;
-  text-shadow: -2px -2px 0 #1e293b, 2px -2px 0 #1e293b, -2px 2px 0 #1e293b, 2px 2px 0 #1e293b, 0 3px 0 #1e293b;
-}
-body.doodle #roulette-reel { background: linear-gradient(transparent 40%, rgba(244, 114, 182, 0.35) 40%, rgba(244, 114, 182, 0.35) 88%, transparent 88%), #fffdf5; }
-body.doodle .bonus-golden-btn { background: linear-gradient(transparent 35%, rgba(250, 204, 21, 0.7) 35%, rgba(250, 204, 21, 0.7) 90%, transparent 90%), #fffdf5; }
