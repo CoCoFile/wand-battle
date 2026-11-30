@@ -180,6 +180,18 @@ const NET = {
     }
   },
 
+  // 🎒 내 장착 유물 다시 알리기 (대기실에서 바꿨을 때)
+  sendMyRelics() {
+    if (!this.active) return;
+    const relics = ACCOUNT.equippedList();
+    if (this.isHost) {
+      const me = this.players.find((p) => p.isHost);
+      if (me) { me.relics = RELICS.sanitize(relics); this.broadcastLobby(); }
+    } else if (this.hostConn && this.hostConn.open) {
+      this.hostConn.send({ type: 'relics', relics });
+    }
+  },
+
   broadcastLobby() {
     UI.renderLobbyPlayers();
     UI.renderLobbyMode();
@@ -226,6 +238,9 @@ const NET = {
       } else if (seatFull) {
         conn.send({ type: 'toast', text: '참가 자리가 꽉 차서 관전으로 들어왔어요' });
       }
+    } else if (msg.type === 'relics') {   // 🎒 참가자가 대기실에서 유물 바꿈
+      const p = this.players.find((x) => x.id === conn.peer);
+      if (p) { p.relics = RELICS.sanitize(msg.relics); this.broadcastLobby(); }
     } else if (msg.type === 'pick') {
       if (Number.isInteger(msg.idx) && msg.idx >= 0 && msg.idx < 3) ENGINE.applyOnlinePick(conn.peer, msg.idx);
     } else if (msg.type === 'reroll') {
