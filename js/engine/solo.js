@@ -164,6 +164,17 @@ Object.assign(ENGINE, {
       }));
     }
 
+    // 📈 광기 30단계 이후: 단계마다 조금씩 복리로 세짐 (11/30s)
+    const PS = D.postScale;
+    if (PS && stage > PS.from) {
+      const hpM = Math.pow(1 + PS.hp, stage - PS.from), atkM = Math.pow(1 + PS.atk, stage - PS.from);
+      for (const c of w.chars) {
+        if (c.team === 1 || c.isSmallMob || c.postScaled) continue;
+        c.postScaled = true;
+        c.maxHp = Math.round(c.maxHp * hpM); c.hp = c.maxHp;
+        c.atkMult = (c.atkMult || 1) * atkM;
+      }
+    }
     for (const c of w.chars) if (c.team !== 1) this.applyHellMods(c); // 😈 특별 강화
     this.spawnBouncers(w); // 바운스 지뢰 새로 깔기
   },
