@@ -272,6 +272,7 @@ Object.assign(ENGINE, {
   // 화염구 폭발 (사거리 끝에서) — 반경 안 적 전원에게 65% 피해
   explodeFireball(p, w) {
     const attacker = w.chars.find((ch) => ch.id === p.ownerId);
+    this.dmgSrc = p.src || 'fireball';
     w.rings.push({ x: p.x, y: p.y, r: 12, maxR: p.expR, life: 0.28, maxLife: 0.28, color: '#f97316' });
     SPELLS.spawnParticles(w, p.x, p.y, '#f97316', 12, 180);
     for (const t of w.chars) {
@@ -286,12 +287,12 @@ Object.assign(ENGINE, {
   dropFlaskZone(p, w) {
     if (p.kind === 'poison') {
       w.zones.push({
-        kind: 'poison', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
+        kind: 'poison', src: p.src || 'poison', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
         x: p.x, y: p.y, r: p.zoneR, dmg: p.dmg, tick: 0.32, life: 3.0, maxLife: 3.0, color: '#16A34A'
       });
     } else if (p.kind === 'frost') {
       w.zones.push({
-        kind: 'frost', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
+        kind: 'frost', src: p.src || 'frost', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
         x: p.x, y: p.y, r: p.zoneR, dmg: p.dmg, shred: p.shred, tick: 0.05, life: p.zoneLife, maxLife: p.zoneLife, color: '#38BDF8'
       });
       SPELLS.spawnParticles(w, p.x, p.y, '#bae6fd', 8, 120);
@@ -377,6 +378,7 @@ Object.assign(ENGINE, {
       }
 
       const attacker = w.chars.find((ch) => ch.id === p.ownerId);
+      this.dmgSrc = p.src || p.kind;                            // 📊 기술별 딜
       let removed = false;
 
       for (const t of w.chars) {
@@ -457,6 +459,7 @@ Object.assign(ENGINE, {
         continue;
       }
       const attacker = w.chars.find((ch) => ch.id === wv.ownerId);
+      this.dmgSrc = wv.src || 'u:stop';
       for (const t of w.chars) {
         if (!t.alive || t.id === wv.ownerId || t.team === wv.team) continue;
         if (wv.hitIds.includes(t.id) || wv.blockedIds.includes(t.id)) continue;
@@ -478,6 +481,7 @@ Object.assign(ENGINE, {
     for (let i = w.zones.length - 1; i >= 0; i--) {
       const z = w.zones[i];
       z.life -= dt;
+      this.dmgSrc = z.src || ({ chaos: 'u:chaos', blackhole: 'u:art', mine: 'u:art', fire: 'fire' }[z.kind] || z.kind); // 📊
 
       // 💥 블랙홀: 끌어당기다 시간이 끝나면 붕괴 폭발 + 같은 시전의 지뢰 일제 폭발
       if (z.kind === 'blackhole') {
@@ -535,6 +539,7 @@ Object.assign(ENGINE, {
               t.shredTimer = 0.5;
             }
             const zMult = z.kind === 'poison' && attacker ? SPELLS.poisonTickMult(attacker, t, z) : 1; // 🔗 냉동 독살
+            this.dmgSrc = z.src || z.kind;
             this.damageChar(t, z.dmg * zMult, attacker, w);
           }
         }

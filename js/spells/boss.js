@@ -157,6 +157,7 @@ Object.assign(SPELLS, {
   },
 
   fireBossWarn(wn, w) {
+    ENGINE.dmgSrc = wn.src || 'boss';                         // 📊
     const boss = w.chars.find((c) => c.id === wn.ownerId);
     if (wn.shake) w.shake = Math.max(w.shake || 0, wn.shake);
     // 연출

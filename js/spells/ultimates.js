@@ -6,6 +6,7 @@ Object.assign(SPELLS, {
   //     혼돈 장판 3+n개(최대 8)·피해 +30%/개, 예술 지뢰 6+2n개(최대 16)·피해 +30%/개
   triggerUltimate(caster, sid, world) {
     const n = Math.max(1, (caster.ultLv || {})[sid] || 1);
+    ENGINE.dmgSrc = 'u:' + sid;                                // 📊 기술별 딜
     // 연출 (11/27z3): 화면 잠깐 어둡게 + 궁극기 이름 크게. 파괴 광선은 '한방 컷' 배너가 덮을 수 있음
     const U = CONFIG.ULTIMATES[sid];
     if (U) {
@@ -70,7 +71,7 @@ Object.assign(SPELLS, {
       for (let i = 0; i < Math.min(8, 3 + n); i++) {
         const zx = rand(180, CONFIG.W - 180);
         const zy = rand(150, CONFIG.H - 150);
-        world.zones.push({
+        world.zones.push({ src: ENGINE.dmgSrc,
           kind: 'chaos', skillUid, ownerId: caster.id, team: caster.team,
           x: zx, y: zy, r: 115 * (caster.areaMult || 1), dmg: (12 + caster.lv * 2.2) * caster.atkMult * dmgUp,
           tick: 0.25, life: 4.0, maxLife: 4.0, color: '#9333ea'
@@ -94,7 +95,7 @@ Object.assign(SPELLS, {
         else { x = rand(80, CONFIG.W - 80); y = rand(70, CONFIG.H - 70); }
         const delay = M.delay + i * 0.12 + rand(0, 0.3);
         (world.warns = world.warns || []).push({ shape: 'circle', x: clamp(x, 40, CONFIG.W - 40), y: clamp(y, 40, CONFIG.H - 40), r: R,
-          delay, maxDelay: delay, fired: false, life: 0.3, shake: 0.2, ally: true, ownerId: caster.id, team: caster.team, dmg });
+          delay, maxDelay: delay, fired: false, life: 0.3, shake: 0.2, ally: true, src: 'u:meteor', ownerId: caster.id, team: caster.team, dmg });
       }
       SFX.play('golden');
     }
@@ -128,7 +129,7 @@ Object.assign(SPELLS, {
     cy = clamp(cy, 130, CONFIG.H - 130);
     const lv = caster.lv || 1;
     const holeUid = ++world.uidSeq;
-    world.zones.push({
+    world.zones.push({ src: ENGINE.dmgSrc,
       kind: 'blackhole', skillUid: holeUid, ownerId: caster.id, team: caster.team,
       x: cx, y: cy, r: A.holeR * caster.areaMult, life: A.holeLife, maxLife: A.holeLife, tick: 999,
       color: '#4c1d95', dmg: (A.collapseDmg[0] + A.collapseDmg[1] * lv) * caster.atkMult * dmgUp
@@ -136,7 +137,7 @@ Object.assign(SPELLS, {
     for (let i = 0; i < mines; i++) {
       const ang = (Math.PI * 2 * i) / mines + rand(-0.15, 0.15);
       const rr = A.mineRing * (caster.areaMult || 1) * rand(0.85, 1.15);
-      world.zones.push({
+      world.zones.push({ src: ENGINE.dmgSrc,
         kind: 'mine', skillUid: ++world.uidSeq, holeUid, ownerId: caster.id, team: caster.team,
         x: clamp(cx + Math.cos(ang) * rr, 20, CONFIG.W - 20), y: clamp(cy + Math.sin(ang) * rr, 20, CONFIG.H - 20),
         r: 10, blastR: A.mineR * (caster.areaMult || 1), arm: A.mineArm, life: A.holeLife + 0.5, maxLife: A.holeLife + 0.5, tick: 999,

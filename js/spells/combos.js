@@ -10,7 +10,9 @@ Object.assign(SPELLS, {
     if (!c || !c.magics) return 0;
     if (c.team !== 1 && !c.isBoss && ENGINE.isStageMode()) return 0; // 11/30t: 솔로·파티 일반 몹은 조합 X (보스만)
     const top = this.comboTop(c);
-    return top.has(id) ? this.comboRawTier(c, id) : 0;
+    const t = top.has(id) ? this.comboRawTier(c, id) : 0;
+    if (t > 0 && this.srcOn) ENGINE.dmgSrc = 'c:' + id;      // 📊 이 조합 효과로 들어가는 딜 (훅 안에서만)
+    return t;
   },
 
   // 조건만 보면 몇 단계인지 (켜짐 제한 무시)
@@ -91,7 +93,7 @@ Object.assign(SPELLS, {
   },
 
   comboLater(w, t, run) {
-    (w.comboTimers = w.comboTimers || []).push({ t, run });
+    (w.comboTimers = w.comboTimers || []).push({ t, run, src: ENGINE.dmgSrc });
   },
 
   updateComboTimers(w, dt) {
@@ -99,7 +101,7 @@ Object.assign(SPELLS, {
     for (let i = w.comboTimers.length - 1; i >= 0; i--) {
       const ct = w.comboTimers[i];
       ct.t -= dt;
-      if (ct.t <= 0) { w.comboTimers.splice(i, 1); ct.run(); }
+      if (ct.t <= 0) { w.comboTimers.splice(i, 1); ENGINE.dmgSrc = ct.src; ct.run(); }
     }
   },
 
@@ -144,7 +146,7 @@ Object.assign(SPELLS, {
   shootThorn(c, w, x, y, ang, dmg) {
     const spd = 620;
     w.projs.push({
-      kind: 'scatter', noBlast: true, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
+      kind: 'scatter', noBlast: true, src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
       x: clamp(x, 8, CONFIG.W - 8), y: clamp(y, 8, CONFIG.H - 8), vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
       r: 6, dmg, bounces: 0, color: '#94a3b8', life: 0.55, hitIds: []
     });
@@ -189,7 +191,7 @@ Object.assign(SPELLS, {
     if (tf > 0) {
       const zr = (tf >= 2 ? 80 : 50) * (c.areaMult || 1);
       const life = tf >= 2 ? 3 : 2;
-      w.zones.push({ kind: 'poison', stack: 'combo', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x, y, r: zr,
+      w.zones.push({ kind: 'poison', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x, y, r: zr,
         dmg: this.baseDmg(c, 'poison') * (tf >= 3 ? 3.6 : 2.8), tick: 0.1, life, maxLife: life, color: '#16A34A' });
       if (tf >= 3) {
         // 11/27y: 적 1명마다 폭발 → 적 수² 로 딜이 터지던 버그. 폭발 1번당 추가 폭발 1번만
@@ -342,9 +344,9 @@ Object.assign(SPELLS, {
     if (!killer || !w || !(t.shredTimer > 0)) return;
     if (this.comboTier(killer, 'frostpoison') < 3) return;
     const zr = 70 * (killer.areaMult || 1);
-    w.zones.push({ kind: 'poison', stack: 'combo', skillUid: ++w.uidSeq, ownerId: killer.id, team: killer.team, x: t.x, y: t.y, r: zr,
+    w.zones.push({ kind: 'poison', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: killer.id, team: killer.team, x: t.x, y: t.y, r: zr,
       dmg: this.baseDmg(killer, 'poison'), tick: 0.1, life: 2.5, maxLife: 2.5, color: '#16A34A' });
-    w.zones.push({ kind: 'frost', stack: 'combo', skillUid: ++w.uidSeq, ownerId: killer.id, team: killer.team, x: t.x, y: t.y, r: zr,
+    w.zones.push({ kind: 'frost', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: killer.id, team: killer.team, x: t.x, y: t.y, r: zr,
       dmg: this.baseDmg(killer, 'frost'), shred: 0.25, tick: 0.1, life: 2.5, maxLife: 2.5, color: '#38BDF8' });
   },
 
@@ -379,8 +381,8 @@ Object.assign(SPELLS, {
       }
       case 'frostpoison': { // 빙독의 늪: 적 근처에 큰 독+빙결 장판
         const t = pick(), R = 220 * ar;
-        w.zones.push({ kind: 'poison', stack: 'combo', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x: t.x, y: t.y, r: R, dmg: this.baseDmg(c, 'poison') * 1.5, tick: 0.1, life: 4, maxLife: 4, color: '#16A34A' });
-        w.zones.push({ kind: 'frost', stack: 'combo', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x: t.x, y: t.y, r: R, dmg: this.baseDmg(c, 'frost'), shred: 0.4, tick: 0.1, life: 4, maxLife: 4, color: '#38BDF8' });
+        w.zones.push({ kind: 'poison', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x: t.x, y: t.y, r: R, dmg: this.baseDmg(c, 'poison') * 1.5, tick: 0.1, life: 4, maxLife: 4, color: '#16A34A' });
+        w.zones.push({ kind: 'frost', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x: t.x, y: t.y, r: R, dmg: this.baseDmg(c, 'frost'), shred: 0.4, tick: 0.1, life: 4, maxLife: 4, color: '#38BDF8' });
         break;
       }
       case 'zerobeam': { // 절대영도: 굵은 얼음 레이저 + 지나간 길에 빙결 장판 3개
@@ -388,7 +390,7 @@ Object.assign(SPELLS, {
         this.comboBeam(c, w, c.x, c.y, ang, 1500, 40, this.baseDmg(c, 'laser') * 1.5, '#7dd3fc');
         for (let k = 1; k <= 3; k++) {
           const x = clamp(c.x + Math.cos(ang) * 220 * k, 30, CONFIG.W - 30), y = clamp(c.y + Math.sin(ang) * 220 * k, 30, CONFIG.H - 30);
-          w.zones.push({ kind: 'frost', stack: 'combo', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x, y, r: 90 * ar, dmg: this.baseDmg(c, 'frost'), shred: 0.4, tick: 0.1, life: 3.5, maxLife: 3.5, color: '#38BDF8' });
+          w.zones.push({ kind: 'frost', stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x, y, r: 90 * ar, dmg: this.baseDmg(c, 'frost'), shred: 0.4, tick: 0.1, life: 3.5, maxLife: 3.5, color: '#38BDF8' });
         }
         break;
       }

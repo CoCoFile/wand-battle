@@ -75,7 +75,11 @@ Object.assign(ENGINE, {
       return;
     }
     if (attacker && attacker !== target && attacker.team !== target.team && !target.isSmallMob) {
-      attacker.dmgDealt = (attacker.dmgDealt || 0) + Math.min(finalDmg, Math.max(0, target.hp)); // 📊 딜량표
+      const got = Math.min(finalDmg, Math.max(0, target.hp));
+      attacker.dmgDealt = (attacker.dmgDealt || 0) + got; // 📊 딜량표
+      const src = this.dmgSrc || '?';                     // 📊 기술별 딜 (11/30w, 밸런스 수집용)
+      if (!attacker.dmgBy) attacker.dmgBy = {};
+      attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got;
     }
     target.hp -= finalDmg;
     target.hurtTimer = 0.14;

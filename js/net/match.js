@@ -3,7 +3,7 @@
 // 스냅샷 배열 압축용 종류 번호 (방장·참가자 같은 코드라 순서만 맞으면 됨)
 const PROJ_KINDS = ['fireball', 'frost', 'poison', 'boomerang', 'scatter'];
 const ZONE_KINDS = ['poison', 'frost', 'chaos', 'booze', 'blackhole', 'mine', 'fire']; // fire: 조합 불 장판 (11/30m)
-const CHAR_STATIC = ['name', 'color', 'team', 'isSmallMob', 'isBoss', 'bossTier', 'title', 'r', 'magics', 'ultimates', 'ultLv', 'statCounts', 'bladeR', 'bladeL'];
+const CHAR_STATIC = ['dmgBy', 'name', 'color', 'team', 'isSmallMob', 'isBoss', 'bossTier', 'title', 'r', 'magics', 'ultimates', 'ultLv', 'statCounts', 'bladeR', 'bladeL'];
 
 Object.assign(NET, {
   startGame() {
@@ -166,7 +166,7 @@ Object.assign(NET, {
       matchType: this.matchType,
       full,
       chars: w.chars.map((c) => (full ? Object.assign(dyn(c), {
-        name: c.name, color: c.color, team: c.team,
+        name: c.name, color: c.color, team: c.team, dmgBy: !c.isSmallMob && c.team !== 99 && c.dmgBy ? Object.fromEntries(Object.entries(c.dmgBy).map(([k, v]) => [k, Math.round(v)])) : undefined,
         isSmallMob: c.isSmallMob || undefined, isBoss: c.isBoss || undefined, bossTier: c.bossTier, title: c.title || undefined, r: c.r,
         magics: c.magics, ultimates: c.ultimates && c.ultimates.length ? c.ultimates : undefined,
         ultLv: c.ultLv, statCounts: c.statCounts, bladeR: c.bladeR, bladeL: c.bladeL

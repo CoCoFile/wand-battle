@@ -31,6 +31,7 @@ Object.assign(SPELLS, {
     const dmg = (B.dmg[0] + lvEff * B.dmg[1]) * c.atkMult * spellOverMult(lv) * spellLevelDamp('blades', lvEff) * (enemySide ? B.enemyMult : 1);
     if (!c.bladeHits) c.bladeHits = {};
     const now = world.time;
+    ENGINE.dmgSrc = 'blades';
     for (const t of world.chars) {
       if (!t.alive || t.id === c.id || t.team === c.team) continue;
       if ((c.bladeHits[t.id] ?? -9) > now - B.hitGap) continue;
@@ -42,6 +43,7 @@ Object.assign(SPELLS, {
         const by = c.y + Math.sin(a) * g.R;
         if (dist(bx, by, t.x, t.y) > t.r + g.L * 0.8) continue;
         c.bladeHits[t.id] = now;
+        ENGINE.dmgSrc = 'blades';
         ENGINE.damageChar(t, dmg, c, world);
         this.spawnParticles(world, bx, by, '#cbd5e1', 4, 120);
         this.onBladeHit(c, t, world, bx, by);               // 🔗 화염/서리/독 칼날, 칼날 파편

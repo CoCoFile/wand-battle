@@ -18,7 +18,7 @@ Object.assign(SPELLS, {
   // ☠️ 중독 (조합용 지속 피해): 같은 대상엔 가장 센 것 하나만, 시간은 갱신
   applyTox(c, t, dps, dur, w) {
     if (!t || !t.alive || !(dps > 0)) return;
-    if (!(t.toxT > 0) || dps >= (t.toxDps || 0)) { t.toxDps = dps; t.toxOwner = c.id; }
+    if (!(t.toxT > 0) || dps >= (t.toxDps || 0)) { t.toxDps = dps; t.toxOwner = c.id; t.toxSrc = ENGINE.dmgSrc; }
     t.toxT = Math.max(t.toxT || 0, dur);
   },
 
@@ -30,6 +30,7 @@ Object.assign(SPELLS, {
       t.toxAcc = (t.toxAcc || 0) + dt;
       if (t.toxAcc >= 0.25) {
         const owner = w.chars.find((ch) => ch.id === t.toxOwner);
+        ENGINE.dmgSrc = t.toxSrc || 'tox';
         ENGINE.damageChar(t, t.toxDps * t.toxAcc, owner, w);
         t.toxAcc = 0;
         if (Math.random() < 0.5) this.spawnParticles(w, t.x, t.y - t.r * 0.5, '#4ade80', 2, 60);
@@ -40,7 +41,7 @@ Object.assign(SPELLS, {
 
   // 조합 장판 (불 자국·서리 자국·독 자국 등). stack:'combo' 라 원래 장판과 따로 피해
   comboZone(c, w, kind, x, y, r, dmg, life, color, extra = {}) {
-    w.zones.push(Object.assign({ kind, stack: 'combo', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
+    w.zones.push(Object.assign({ kind, stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
       x: clamp(x, 10, CONFIG.W - 10), y: clamp(y, 10, CONFIG.H - 10), r, dmg, tick: 0.1, life, maxLife: life, color }, extra));
   },
 
@@ -62,7 +63,7 @@ Object.assign(SPELLS, {
     const spd = 720 + lv * 20, life = 1.2;
     w.projs.push({ kind: 'boomerang', skillUid: ++w.uidSeq, ownerId: c.id, team: c.team, x: c.x, y: c.y,
       vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: (11 + lv * 0.7) * (c.areaMult || 1), dmg, color: '#0891b2',
-      life, maxLife: life, returning: false, spin: 0, hitIds: [], comboMade: true });
+      life, maxLife: life, returning: false, spin: 0, hitIds: [], comboMade: true, src: ENGINE.dmgSrc });
   },
 
   ring(c, w, n, fn, off = rand(0, Math.PI * 2)) {
@@ -442,8 +443,19 @@ Object.assign(SPELLS, {
   wrap('onBarrierBreak', function (c, w) { if (c) this.x2BarrierBreak(c, w); });
   wrap('onKill', function (k, t, w) { this.x2Kill(k, t, w); });
   wrap('updateCombos', function (c, dt, w) { if (c.magics) this.x2Tick(c, dt, w); });
+  // 📊 훅 안에서만 조합 이름을 딜 출처로 (끝나면 원래 출처로 되돌림)
+  for (const name of ['onExplosion', 'onFireBlast', 'onScatterHit', 'onBoomerangCatch', 'onBladeHit', 'onBladeBlock', 'onLaserHit', 'onLaserCast',
+    'onBoomerangHit', 'onBoomerangBounce', 'onBoomerangFly', 'onBarrierBreak', 'onBarrierAbsorb', 'onKill', 'updateCombos', 'poisonTickMult']) {
+    const orig = SPELLS[name];
+    SPELLS[name] = function (...args) {
+      const prev = ENGINE.dmgSrc, prevOn = this.srcOn;
+      this.srcOn = true;
+      try { return orig.apply(this, args); } finally { ENGINE.dmgSrc = prev; this.srcOn = prevOn; }
+    };
+  }
   const origAwaken = SPELLS.awaken;
   SPELLS.awaken = function (c, cb, w) {
+    ENGINE.dmgSrc = 'c:' + cb.id;
     if (CONFIG.COMBO2[cb.id]) {
       if (!this.enemiesOf(c, w).length) return;
       w.shake = Math.max(w.shake || 0, 0.35);

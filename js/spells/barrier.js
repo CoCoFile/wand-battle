@@ -47,6 +47,8 @@ Object.assign(SPELLS, {
   // 다 깨짐 → 주변 폭발 + 재충전 대기
   breakBarrier(c, world) {
     const B = CONFIG.BARRIER;
+    const prevSrc = ENGINE.dmgSrc;
+    ENGINE.dmgSrc = 'barrier';
     const lv = c.magics?.barrier || 1;
     c.barrier = 0;
     c.barrierCd = this.barrierCfg(c).delay;
@@ -64,5 +66,6 @@ Object.assign(SPELLS, {
     this.onExplosion(c, world, c.x, c.y, R, dmg);            // 🔗 불!화염!폭발! (보호막 팡도 폭발)
     this.onBarrierBreak(c, world);                           // 🔗 가시 갑옷
     if (c.isLocal) SFX.play('shieldHit');
+    ENGINE.dmgSrc = prevSrc;
   }
 });

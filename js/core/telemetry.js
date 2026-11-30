@@ -41,7 +41,9 @@ const TELEMETRY = {
       manual: ENGINE.mode === 'solo' ? !!ENGINE.manualControl : '',
       speed: ENGINE.mode === 'solo' ? ENGINE.soloSpeed : '',
       relics: (c.relics || []).map((r) => `${r.id}:${r.lv}`).join(','),
-      combos: SPELLS.activeCombos(c).map(({ cb, tier }) => `${cb.id}:${SPELLS.comboTierLv(tier)}`).join(',') // 🔗 켠 조합:단계 (11/27x)
+      combos: SPELLS.activeCombos(c).map(({ cb, tier }) => `${cb.id}:${SPELLS.comboTierLv(tier)}`).join(','), // 🔗 켠 조합:단계 (11/27x)
+      // 📊 기술별 총 딜 (11/30w): 마법 id / c:조합 / u:궁극기, 큰 순. DPS = 값 ÷ gameSec
+      dmg: Object.entries(c.dmgBy || {}).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${Math.round(v)}`).join(',')
     };
     const q = this._load();
     q.push(rec);

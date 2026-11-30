@@ -36,6 +36,7 @@ const SPELLS = {
   cast(c, mid, lv, world) {
     const caster = SPELL_CASTERS[mid];
     if (!caster) return;
+    ENGINE.dmgSrc = mid;                                       // 📊 기술별 딜
     const wandLen = wandTipDist(c);
     const ox = c.x + Math.cos(c.angle) * wandLen;
     const oy = c.y + Math.sin(c.angle) * wandLen;
