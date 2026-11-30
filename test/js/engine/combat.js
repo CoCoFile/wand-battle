@@ -52,6 +52,7 @@ Object.assign(ENGINE, {
     else if (src.startsWith('b:')) { const d = CONFIG.BOSS_ULT.list.find((x) => x.id === src.slice(2)); what = d ? `${d.icon} ${d.name}` : '필살기'; }
     else if (src === 'boss') what = '필살기';
     else if (src.startsWith('c:')) { const cb = CONFIG.COMBOS.find((x) => x.id === src.slice(2)); what = cb ? `${cb.icon} ${cb.name}` : src; }
+    else if (src.startsWith('a:')) { const cb = CONFIG.COMBOS.find((x) => x.id === src.slice(2)); what = cb ? `${cb.icon} ${cb.awaken}` : src; }
     else if (src.startsWith('u:')) { const u = CONFIG.ULTIMATES[src.slice(2)]; what = u ? `${u.icon} ${u.name}` : src; }
     else if (CONFIG.MAGICS[src]) what = `${CONFIG.MAGICS[src].icon} ${CONFIG.MAGICS[src].name}`;
     else if (src === 'hellboom') what = '💥 시체 폭발';
@@ -114,7 +115,8 @@ Object.assign(ENGINE, {
     if (guard && target.iframeT > 0) return;           // 🛡️ 0.3초 무적 중 (장판 틱 포함 전부 무시)
     const tune = CONFIG.TUNE[this.dmgSrc];                // 🧪 기술별 피해 조정 (내 편만)
     if (tune && tune.dmg != null && attacker && this.isTuned(attacker)) rawDmg *= tune.dmg;
-    const bal = CONFIG.DMG_BAL[this.dmgSrc];               // ⚖️ 밸런스 배율 (플레이어 쪽만)
+    const src0 = this.dmgSrc || '';
+    const bal = src0.startsWith('a:') ? (CONFIG.AWAKEN_POWER || 1) : CONFIG.DMG_BAL[src0];   // ⚖️ 밸런스 배율 (플레이어 쪽만). a: = 광기 발동 (조합 배율과 별개)
     if (bal != null && attacker && (this.isStageMode() ? attacker.team === 1 : !attacker.isSmallMob)) rawDmg *= bal;
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
