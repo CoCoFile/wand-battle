@@ -76,7 +76,8 @@ Object.assign(SPELLS, {
         const sub = t >= 4 ? `광기! ${cb.awaken} (12초마다)` : `조합 Lv.${this.comboTierLv(t)}`;
         if (world) world.texts.push({ x: c.x, y: c.y - c.r - 30, text: `${cb.name}!`, color: cb.color, life: 1.6 });
         if (c.isBot) continue;
-        this.skillBanner(c, 'combo:' + cb.id, `${cb.icon} ${cb.name}`, cb.color, sub);
+        if (c.isLocal) UI.showDramatic(`${cb.icon} ${cb.name}`, cb.color, sub);
+        else if (NET.active && NET.isHost) NET.sendToPeer(c.id, { type: 'dramatic', text: `${cb.icon} ${cb.name}`, color: cb.color, sub });
       }
     }
   },
