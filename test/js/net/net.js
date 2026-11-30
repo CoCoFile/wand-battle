@@ -268,7 +268,7 @@ const NET = {
     } else if (msg.type === 'state') {
       this.applySnapshot(msg.snap);
     } else if (msg.type === 'fragment') {
-      if (CONFIG.HEARTS[msg.diff]) {
+      if (CONFIG.HEARTS[CONFIG.DIFFICULTY[msg.diff]?.heart || msg.diff]) {
         const frag = ACCOUNT.addFragment(msg.diff);
         if (frag) UI.toast(`+1 ${frag.icon} ${frag.name}`);
       }

@@ -155,6 +155,7 @@ const ACCOUNT = {
 
   // 심장 조각 획득 → 반환: 조각 정보 (표시용)
   addFragment(diff, n = 1) {
+    diff = CONFIG.DIFFICULTY[diff]?.heart || diff;   // ♾️ 무한 → 만용 심장
     if (!this.loggedIn() || !CONFIG.HEARTS[diff]) return null;
     this.mutate((d) => { d.fragments[diff] = (d.fragments[diff] || 0) + n; });
     return CONFIG.HEARTS[diff];

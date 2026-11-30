@@ -129,7 +129,7 @@ Object.assign(ENGINE, {
       const D = CONFIG.DIFFICULTY[this.difficulty] || {};
       const finalHell = D.maxStage && this.stage >= D.maxStage;  // 🖤 광기 999 돌파 (11/30o)
       const locked = CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined' && DEVPANEL.flags.lock; // 🧪 스테이지 고정
-      if (!locked && (D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 파티 엔딩
+      if (!locked && ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell)) { // 🎉 파티 엔딩
         const title = finalHell ? `🏳️ ${D.finalText}` : `🎉 ${D.winText || '대마왕 심규형 토벌!'}`;
         const desc = finalHell ? `${D.label} · STAGE ${D.maxStage} 돌파` : `${D.label} · 대마왕 심규형 토벌`;
         NET.broadcast({ type: 'gameover', title, desc, cleared: true });
@@ -141,7 +141,7 @@ Object.assign(ENGINE, {
       } else {
         UI.broadcastDramatic(`STAGE ${this.stage} 클리어!`, '#16a34a', '쓰러진 동료 부활');
       }
-      if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % (D.fragEvery || 10) === 0) { // 🖤 30단계마다
+      if (this.fragStage(D, this.stage)) { // 🖤 광기 30단계마다 / ♾️ 무한 30단계
         // 🖤 참가자 각자 획득 (👀 관전자 제외)
         for (const p of NET.activePlayers()) if (!p.isBot && p.id !== this.localId) NET.sendToPeer(p.id, { type: 'fragment', diff: this.difficulty });
         if (this.getLocalChar()) {

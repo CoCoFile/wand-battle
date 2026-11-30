@@ -533,7 +533,7 @@ const UI = {
   async loadRanking(diff) {
     this.rankingDiff = diff;
     $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).map(([k, d]) =>
-      `<button data-rank-diff="${k}" class="arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
+      `<button data-rank-diff="${k}" class="${k === 'inf' ? 'order-last sm:order-none ' : ''}"arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
     ).join('');
     const box = $('#ranking-list');
     box.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-8">불러오는 중…</div>';
@@ -712,8 +712,9 @@ const UI = {
         ENGINE.recordIsNew = PROFILE.submit(id, 'party', ENGINE.difficulty, cleared ? ((CONFIG.DIFFICULTY[ENGINE.difficulty] || {}).maxStage || CONFIG.ENDING_STAGE) + 1 : Math.max(1, ENGINE.stage), me?.lv || 1).isNew;
         TELEMETRY.record(me, { mode: 'party', cleared, players, result: quit ? 'quit' : '' });
         if (cleared) {
-          const frag = ACCOUNT.addFragment(ENGINE.difficulty); // 💛💙 파티 엔딩 조각 (각자)
-          if (frag) UI.toast(`+1 ${frag.icon} ${frag.name}`);
+          const n = (CONFIG.DIFFICULTY[ENGINE.difficulty] || {}).finalFrags || 1;   // ♾️ 무한 999 = 3개
+          const frag = ACCOUNT.addFragment(ENGINE.difficulty, n); // 💛💙 파티 엔딩 조각 (각자)
+          if (frag) UI.toast(`+${n} ${frag.icon} ${frag.name}`);
         }
       } else {
         if (me && me.alive) PROFILE.addWin(id);
