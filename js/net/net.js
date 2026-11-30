@@ -262,6 +262,7 @@ const NET = {
       if (CONFIG.DIFFICULTY[msg.difficulty]) ENGINE.difficulty = msg.difficulty;
       ENGINE.goldenOnly = msg.goldenOnly === true;
       this.clientChoiceQueue = [];
+      ENGINE.myDeathRecap = null;
       ENGINE.world = null;
       this.enterMatchScreen();
       if (msg.spectate) UI.toast('👀 게임 중이라 관전으로 들어왔어요 — 이번 판 끝나면 같이 해요');
@@ -282,6 +283,8 @@ const NET = {
       UI.showBossUlt(msg.name, msg.text, msg.icon);
     } else if (msg.type === 'gameover') {
       UI.showOnlineGameOver(msg.title, msg.desc, msg.cleared === true, msg.quit === true);
+    } else if (msg.type === 'deathRecap') {   // 💀 내가 쓰러졌을 때 사인 (결과창용)
+      ENGINE.myDeathRecap = msg.recap && typeof msg.recap === 'object' ? msg.recap : null;
     } else if (msg.type === 'endless') {   // ♾️ 방장이 무한모드 진입
       if (CONFIG.DIFFICULTY[msg.difficulty]) ENGINE.difficulty = msg.difficulty;
       ENGINE.onEndlessJoined();

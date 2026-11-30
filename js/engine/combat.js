@@ -44,6 +44,37 @@ Object.assign(ENGINE, {
     }
   },
 
+  // 💀 사인 (11/30z14): 내 편이 맞은 걸 최근 3초만 기억 → 죽으면 '뭐에 맞았는지' 보여줌
+  hitLabel(src, a) {
+    const who = a ? String(a.name || '').replace(/^👑\s*/, '') : '';
+    let what = '';
+    if (!src || src === '?') what = '';
+    else if (src.startsWith('b:')) { const d = CONFIG.BOSS_ULT.list.find((x) => x.id === src.slice(2)); what = d ? `${d.icon} ${d.name}` : '필살기'; }
+    else if (src === 'boss') what = '필살기';
+    else if (src.startsWith('c:')) { const cb = CONFIG.COMBOS.find((x) => x.id === src.slice(2)); what = cb ? `${cb.icon} ${cb.name}` : src; }
+    else if (src.startsWith('u:')) { const u = CONFIG.ULTIMATES[src.slice(2)]; what = u ? `${u.icon} ${u.name}` : src; }
+    else if (CONFIG.MAGICS[src]) what = `${CONFIG.MAGICS[src].icon} ${CONFIG.MAGICS[src].name}`;
+    else if (src === 'hellboom') what = '💥 시체 폭발';
+    else what = src;
+    if (!who && !what) return '정체불명의 무언가';
+    return who ? (what ? `${who}의 ${what}` : who) : what;
+  },
+  recordHit(t, dmg, a, w) {
+    if (!w || !(dmg > 0)) return;
+    const h = t.recentHits || (t.recentHits = []);
+    h.push({ t: w.time, dmg, label: this.hitLabel(this.dmgSrc, a), boss: !!(a && a.isBoss) });
+    while (h.length && (w.time - h[0].t > 3 || h.length > 60)) h.shift();
+  },
+  deathRecap(t, w) {
+    const h = (t.recentHits || []).filter((x) => w && w.time - x.t <= 3);
+    if (!h.length) return null;
+    const last = h[h.length - 1];
+    const g = {};
+    for (const x of h) { const k = x.label; (g[k] = g[k] || { label: k, n: 0, dmg: 0 }); g[k].n++; g[k].dmg += x.dmg; }
+    const list = Object.values(g).sort((a, b) => b.dmg - a.dmg).slice(0, 4).map((x) => [x.label, x.n, Math.round(x.dmg)]);
+    return { cause: last.label, last: Math.round(last.dmg), total: Math.round(h.reduce((s, x) => s + x.dmg, 0)), list };
+  },
+
   // 솔로 한 판 끝 (사망 or 🏳️ 중단): 기록 저장 + 결산 창
   endSoloRun(me, quit) {
     if (this.runEnded) return;
@@ -59,6 +90,7 @@ Object.assign(ENGINE, {
     RANKING.submit({ difficulty: this.difficulty, stage: this.stage, lv: me.lv, cleared: false }); // 중단도 도달 스테이지로 랭킹 반영
     $('#solo-over-icon').textContent = quit ? '🏳️' : '💀';
     $('#solo-over-title').textContent = quit ? '🏳️ 중단' : (D.loseText || '전투 불능!');
+    UI.renderDeathRecap($('#solo-over-cause'), quit ? null : me.deathRecap);   // 💀 사인
     if (r.isNew) $('#solo-over-desc').textContent += '  🏆 신기록!';
     else if (r.prev) $('#solo-over-desc').textContent += ` (최고 ${D.ending && r.prev.stage > CONFIG.ENDING_STAGE ? '👑' : 'STAGE ' + r.prev.stage})`;
     $('#modal-solo-choice')?.classList.add('hidden');
@@ -104,6 +136,7 @@ Object.assign(ENGINE, {
       attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got - amp;
       if (amp > 0) attacker.dmgBy['x:shred'] = (attacker.dmgBy['x:shred'] || 0) + amp;
     }
+    if (target.team === 1 && !target.isSmallMob && this.isStageMode()) this.recordHit(target, finalDmg, attacker, world);   // 💀 사인 기록
     target.hp -= finalDmg;
     target.dmgTaken = (target.dmgTaken || 0) + finalDmg;   // 🧪 받은 피해 누적 (테스트 패널 초당 표시)
     target.hurtTimer = 0.14;
@@ -126,6 +159,7 @@ Object.assign(ENGINE, {
       return;
     }
     if (target.hp <= 0) {
+      if (target.team === 1 && !target.isSmallMob && this.isStageMode()) target.deathRecap = this.deathRecap(target, world);   // 💀 사인
       target.hp = 0;
       target.alive = false;
       SPELLS.spawnParticles(world, target.x, target.y, target.color, 18, 210);

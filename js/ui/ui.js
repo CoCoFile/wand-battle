@@ -687,8 +687,20 @@ const UI = {
     }
   },
 
+  // 💀 사인 박스: 마지막 한 방 + 직전 3초 동안 맞은 것 (많이 맞은 순)
+  renderDeathRecap(el, r) {
+    if (!el) return;
+    if (!r || !r.cause) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    const n = (v) => Number(v) || 0;
+    el.innerHTML = `<div class="text-[13px] font-black text-rose-700">💀 사인: ${escapeHtml(String(r.cause))} <span class="text-rose-500">(${n(r.last)})</span></div>
+      <div class="text-[11px] font-bold text-slate-500 mt-0.5">직전 3초 동안 ${n(r.total)} 맞음</div>
+      ${(Array.isArray(r.list) ? r.list : []).map(([l, c, d]) => `<div class="flex justify-between text-[11px] font-bold text-slate-600"><span class="truncate">${escapeHtml(String(l))}${n(c) > 1 ? ` ×${n(c)}` : ''}</span><span>${n(d)}</span></div>`).join('')}`;
+    el.classList.remove('hidden');
+  },
+
   showOnlineGameOver(title, desc, cleared = false, quit = false) {
     ENGINE.runEnded = true;
+    this.renderDeathRecap($('#on-over-cause'), !cleared && ENGINE.isParty() ? ENGINE.myDeathRecap : null);   // 💀
     ENGINE.userPaused = false;
     $('#modal-pause').classList.add('hidden');
     $('#paused-banner').classList.add('hidden');
