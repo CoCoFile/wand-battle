@@ -51,6 +51,9 @@ const RENDER = {
     if (!ctx) return;
 
     ctx.clearRect(0, 0, CONFIG.W, CONFIG.H);
+    if (typeof DOODLE !== 'undefined' && DOODLE.on) {          // ✏️ 낙서 모드: 공책 종이
+      DOODLE.paper(ctx, w ? w.time : performance.now() / 1000);
+    } else {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, CONFIG.W, CONFIG.H);
 
@@ -66,6 +69,7 @@ const RENDER = {
       ctx.moveTo(0, y); ctx.lineTo(CONFIG.W, y);
     }
     ctx.stroke();
+    }
 
     if (!w) return;
 

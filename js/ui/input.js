@@ -90,6 +90,7 @@ Object.assign(UI, {
     $('#btn-start-online').addEventListener('click', () => NET.startGame());
     $('#btn-spectate').addEventListener('click', () => NET.toggleSpectate());
 
+    $('#btn-doodle').addEventListener('click', () => DOODLE.toggle());   // ✏️ 낙서 모드
     $('#btn-sound').addEventListener('click', () => {
       SFX.enabled = !SFX.enabled;
       $('#btn-sound').textContent = SFX.enabled ? '🔊 ON' : '🔇 OFF';

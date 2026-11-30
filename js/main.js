@@ -27,6 +27,7 @@ function gameLoop(ts) {
 
 window.onload = function () {
   RENDER.init();
+  DOODLE.init();   // ✏️ 낙서 모드 (저장된 설정)
   UI.bindEvents();
   requestAnimationFrame(gameLoop);
 };

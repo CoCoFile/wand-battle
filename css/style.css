@@ -154,3 +154,9 @@ html, body {
 
 /* 하단 HUD 배지: 넘치면 옆으로 숨지 말고 다음 줄로 (11/30k — 스탯이 안 보이던 문제) */
 #hud-skills-bar { flex-wrap: wrap; overflow: visible; row-gap: 3px; }
+
+/* ✏️ 낙서 모드 (11/30x): 손글씨 글꼴 + 종이색 바탕 */
+body.doodle { font-family: 'Gaegu', 'Nanum Pen Script', 'Comic Sans MS', cursive; background: #f5f0e1; }
+body.doodle #dramatic-text, body.doodle .ult-mini-text { font-family: 'Nanum Pen Script', 'Gaegu', cursive; letter-spacing: 0.02em; }
+body.doodle .arcade-card, body.doodle .arcade-btn { border-style: solid; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; }
+body.doodle #game-canvas { border-radius: 10px 16px 8px 14px; }
