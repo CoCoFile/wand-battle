@@ -46,6 +46,7 @@ const ACCOUNT = {
     return {
       fragments: Object.fromEntries(Object.keys(CONFIG.HEARTS).map((k) => [k, n(d.fragments?.[k])])),
       tickets: n(d.tickets),
+      adminRev: n(d.adminRev),   // 서버 관리자 변경 번호 (11/30f) — 이보다 옛 데이터는 서버가 저장 거절
       relics,
       equipped: [...new Set(equipped)]
     };
@@ -110,6 +111,16 @@ const ACCOUNT = {
       const r = await this.call('save', { id: this.state.id, token: this.state.token, data: this.state.data });
       if (r.ok) { if ((this.state?.rev || 0) === sentRev) this.state.dirty = false; this.persist(); this.status = '저장됨'; }
       else if (r.relogin) { this.syncing = false; this.expire(); return; }
+      else if (r.reload) { // 관리자가 계정을 고침 → 서버 데이터로 교체
+        this.syncing = false;
+        this.state.dirty = false;
+        await this.refresh();
+        this.status = '저장됨';
+        UI.toast('계정 데이터가 갱신됐어요');
+        UI.renderAccount();
+        if (typeof UI.renderRelics === 'function' && !$('#modal-relics')?.classList.contains('hidden')) UI.renderRelics();
+        return;
+      }
       else this.status = '저장 실패';
     } catch (_) {
       this.status = '오프라인 (나중에 저장)';
