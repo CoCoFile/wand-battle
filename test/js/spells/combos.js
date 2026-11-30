@@ -350,7 +350,7 @@ Object.assign(SPELLS, {
     if (tf <= 0) return 1;
     if (tf >= 2) { t.slowTimer = Math.max(t.slowTimer || 0, 0.4); t.slowMult = Math.min(t.slowMult || 1, 0.7); }
     if (z && z.stack === 'combo') return 1;                  // 11/27y: 조합 장판(화염병·처치 장판)엔 ×2 안 겹침
-    return t.shredTimer > 0 ? 2 : 1;
+    return t.shredTimer > 0 ? (CONFIG.FROSTPOISON_MULT || 2) : 1;   // 11/30z10: ×2 → ×3 (냉동 독살 가면 마법이 사실상 2개뿐이라)
   },
 
   // 적이 죽었을 때: 냉동 독살 3단계+ — 빙결 중 죽으면 그 자리에 독+빙결 장판
