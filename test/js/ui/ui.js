@@ -533,7 +533,7 @@ const UI = {
   async loadRanking(diff) {
     this.rankingDiff = diff;
     $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).filter(([, d]) => !d.hidden).map(([k, d]) =>
-      `<button data-rank-diff="${k}" class=""arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
+      `<button data-rank-diff="${k}" class="arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
     ).join('');
     const box = $('#ranking-list');
     box.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-8">불러오는 중…</div>';
