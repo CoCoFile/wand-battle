@@ -44,6 +44,7 @@ Object.assign(NET, {
         maxHp: CONFIG.HP.online,
         magics: {},
         initialDrafts: p.isBot ? 0 : 3,
+        noBaseLaser: !p.isBot,
         title: p.title
       });
       if (p.isBot) {

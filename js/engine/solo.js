@@ -32,6 +32,7 @@ Object.assign(ENGINE, {
       y: CONFIG.H * 0.5,
       maxHp: CONFIG.HP.solo,
       magics: {},
+      noBaseLaser: true,
       title: ACCOUNT.myTitle()   // 🏷️
     });
     w.chars.push(player);

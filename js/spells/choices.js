@@ -2,14 +2,24 @@
 
 Object.assign(SPELLS, {
   // 시작 시 3회 연속 마법 선택용 3지선다 생성
+  // 11/30z5: 기본 레이저 없음 → 첫 마법 고르기 전(마법 0개)엔 3장 다 대성공 (Lv.0→2, 리롤해도)
   generateInitialSpellChoices(c) {
     const ids = Object.keys(CONFIG.MAGICS);
+    const first = !Object.values(c.magics || {}).some((v) => v > 0);
     const picked = [];
     while (picked.length < 3 && ids.length > 0) {
       const idx = randInt(0, ids.length - 1);
       const id = ids.splice(idx, 1)[0];
       const cur = c.magics[id] || 0;
       const info = CONFIG.MAGICS[id];
+      if (first) {
+        picked.push({
+          type: 'magic', id, isEpic: true, gain: 2,
+          name: info.name, icon: info.icon, color: '#7e22ce', bg: '#f3e8ff',
+          badge: '대성공! Lv.0→2', desc: info.desc
+        });
+        continue;
+      }
       picked.push({
         type: 'magic', id, isEpic: false, gain: 1,
         name: info.name, icon: info.icon, color: info.color, bg: info.bg,
@@ -26,13 +36,13 @@ Object.assign(SPELLS, {
     for (const id of Object.keys(CONFIG.MAGICS)) {
       const cur = c.magics[id] || 0;
       const info = CONFIG.MAGICS[id];
-      const isEpic = Math.random() < (CONFIG.EPIC_CHANCE ?? 0.22);   // 11/30z4: 새 마법도 대성공 가능 (Lv.0→2)
+      const isEpic = cur > 0 && Math.random() < (CONFIG.EPIC_CHANCE ?? 0.22);   // 마법 대성공은 가진 것만 (11/30z5)
       const gain = isEpic ? 2 : 1;
       const nextLv = cur + gain;
       pool.push({
         type: 'magic', id, isEpic, gain,
         name: info.name, icon: info.icon, color: isEpic ? '#7e22ce' : info.color, bg: isEpic ? '#f3e8ff' : info.bg,
-        badge: isEpic ? `대성공! Lv.${cur}→${nextLv}` : cur === 0 ? '신규' : `Lv.${cur}→${nextLv}`,
+        badge: cur === 0 ? '신규' : isEpic ? `대성공! Lv.${cur}→${nextLv}` : `Lv.${cur}→${nextLv}`,
         desc: cur === 0 ? info.desc : info.up
       });
     }
