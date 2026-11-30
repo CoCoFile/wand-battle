@@ -160,3 +160,22 @@ body.doodle, body.doodle button, body.doodle input { font-family: 'Jua', 'Comic 
 body.doodle { background: #f5f0e1; }
 body.doodle .arcade-card, body.doodle .arcade-btn { border-style: solid; border-radius: 14px 18px 12px 20px / 18px 12px 20px 14px; }
 body.doodle #game-canvas { border-radius: 10px 16px 8px 14px; }
+
+/* 🧪 테스트 패널 (테스트 서버 전용) */
+#dev-toggle { position: fixed; left: 8px; bottom: 36px; z-index: 9999; padding: 6px 12px; border-radius: 999px; background: #7c3aed; color: #fff; font: 800 13px sans-serif; border: 2px solid #4c1d95; cursor: pointer; }
+#dev-panel { position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(380px, 94vw); z-index: 9998; overflow-y: auto; background: #faf5ff; border: 2px solid #7c3aed; border-radius: 14px; padding: 10px; font: 600 12px sans-serif; color: #1e1b4b; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+#dev-panel.hidden { display: none; }
+#dev-panel button { padding: 3px 8px; border-radius: 8px; border: 1.5px solid #a78bfa; background: #fff; cursor: pointer; font: 700 12px sans-serif; color: #3b0764; }
+#dev-panel button:hover { background: #ede9fe; }
+#dev-panel input { border: 1.5px solid #c4b5fd; border-radius: 6px; padding: 2px 6px; font: 600 12px sans-serif; }
+.dv-h { display: flex; align-items: center; justify-content: space-between; font: 900 15px sans-serif; margin-bottom: 6px; }
+.dv-h small { font-weight: 600; color: #6d28d9; }
+.dv-t { margin: 10px 0 4px; font-weight: 900; color: #6d28d9; }
+.dv-s { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 4px; }
+.dv-g { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 3px 8px; }
+.dv-r button { padding: 2px 5px; }
+.dv-r { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.dv-r span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-r b { min-width: 18px; text-align: center; }
+.dv-chip { display: inline-flex; gap: 2px; }
+.dv-msg { min-height: 16px; margin: 6px 0; color: #be185d; font-weight: 800; word-break: break-all; }
