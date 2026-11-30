@@ -42,7 +42,7 @@ Object.assign(SPELLS, {
       if (t > 0) list.push({ id: cb.id, t, sum: (m[cb.a] || 0) + (m[cb.b] || 0), i });
     });
     list.sort((a, b) => b.t - a.t || b.sum - a.sum || a.i - b.i);
-    c._comboTop = new Set(list.slice(0, CONFIG.COMBO_MAX || 3).map((x) => x.id));
+    c._comboTop = new Set(list.slice(0, CONFIG.COMBO_MAX ?? 99).map((x) => x.id));
     c._comboSig = sig;
     return c._comboTop;
   },

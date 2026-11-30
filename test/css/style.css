@@ -132,6 +132,10 @@ html, body {
   filter: drop-shadow(0 0 4px var(--glow, #f59e0b)); }
 .ult-mini-pill small { color: #cbd5e1; font-size: clamp(10px, 1.4vw, 12px); font-weight: 800; white-space: nowrap; }
 .ult-mini-pill.out { opacity: 0; transform: translateY(10px); }
+/* 11/30z12: 아래 작은 띠는 2/3 크기 (보스 위쪽 띠는 그대로) */
+#ult-mini .ult-mini-pill { padding: 2px 9px; gap: 5px; border-radius: 6px; }
+#ult-mini .ult-mini-pill .ult-mini-text { font-size: clamp(10px, 1.6vw, 13px); }
+#ult-mini .ult-mini-pill small { font-size: clamp(8px, 0.95vw, 9px); }
 
 /* 👀 관전 (11/27z9) */
 .spec-btn { background: #ddd6fe; color: #4c1d95; }
