@@ -56,7 +56,7 @@ Object.assign(SPELLS, {
     if (!quiet) { // 📢 11/30t10: 보스 기술도 판마다 처음 한 번만 크게, 그 뒤로는 아래 작은 띠
       if (!w.bossUltShown) w.bossUltShown = {};
       if (!w.bossUltShown[def.id]) { w.bossUltShown[def.id] = true; UI.broadcastBossUlt(c.name, def); }
-      else UI.broadcastUltMini(`${def.icon || '💀'} ${def.name}`, '#ef4444', `💀 ${String(c.name || '').replace(/^👑\s*/, '')}`);
+      else UI.broadcastUltMini(`${def.icon || '💀'} ${def.name}`, '#ef4444', `💀 ${String(c.name || '').replace(/^👑\s*/, '')}`, true);
     }
     SFX.play('boom');
 

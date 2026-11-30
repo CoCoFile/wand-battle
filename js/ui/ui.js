@@ -97,8 +97,8 @@ const UI = {
   },
 
   // 🃏 궁극기 두 번째부터: 화면 아래 중간 크기 테두리 글씨 (최대 2개 쌓임)
-  showUltMini(text, color = '#f59e0b', who = '') {
-    const box = $('#ult-mini');
+  showUltMini(text, color = '#f59e0b', who = '', top = false) {
+    const box = $(top ? '#boss-mini' : '#ult-mini');   // top: 보스 기술은 위쪽 (11/30t11)
     if (!box) return;
     const el = document.createElement('div');
     el.className = 'ult-mini-pill';
@@ -110,9 +110,9 @@ const UI = {
     setTimeout(() => el.remove(), 1900);
   },
 
-  broadcastUltMini(text, color, who = '') {
-    this.showUltMini(text, color, who);
-    if (NET.active && NET.isHost) NET.broadcast({ type: 'ultMini', text, color, who });
+  broadcastUltMini(text, color, who = '', top = false) {
+    this.showUltMini(text, color, who, top);
+    if (NET.active && NET.isHost) NET.broadcast({ type: 'ultMini', text, color, who, top });
   },
 
   // 💎 잭팟: 화면 금색 번쩍
