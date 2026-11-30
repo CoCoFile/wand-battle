@@ -132,7 +132,12 @@ const ACCOUNT = {
 
   mutate(fn) {
     if (!this.loggedIn()) return;
-    if (CONFIG.TEST_BUILD) { UI.toast('🧪 테스트 서버라 계정(조각·뽑기권·유물)은 저장 안 돼요'); return; }
+    if (CONFIG.TEST_BUILD) {   // 🧪 11/30z26: 테스트 서버는 이 화면에서만 바뀜 (서버·이 기기에 저장 X, 새로고침하면 원래대로) — 전엔 아예 막혀서 유물 장착도 안 됐음
+      if (!this.testWarned) { this.testWarned = true; UI.toast('🧪 테스트 서버: 계정 변경은 새로고침하면 원래대로'); }
+      fn(this.state.data);
+      this.state.data = this.clean(this.state.data);
+      return;
+    }
     fn(this.state.data);
     this.state.data = this.clean(this.state.data);
     this.state.dirty = true;
@@ -198,5 +203,6 @@ const ACCOUNT = {
       else if (d.equipped.length < CONFIG.RELIC_SLOTS) d.equipped.push(id);
       else UI.toast(`장착은 ${CONFIG.RELIC_SLOTS}개까지`);
     });
+    NET.sendMyRelics?.();   // 🎒 11/30z26: 방에 있으면 바뀐 장착을 방장에게 (전엔 방 만들/들어갈 때 장착만 적용됐음)
   }
 };
