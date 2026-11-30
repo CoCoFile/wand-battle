@@ -540,7 +540,8 @@ Object.assign(ENGINE, {
             }
             const zMult = z.kind === 'poison' && attacker ? SPELLS.poisonTickMult(attacker, t, z) : 1; // 🔗 냉동 독살
             this.dmgSrc = z.src || z.kind;
-            this.damageChar(t, z.dmg * zMult, attacker, w);
+            this.damageChar(t, z.dmg, attacker, w);
+            if (zMult > 1 && t.alive) { this.dmgSrc = 'c:frostpoison'; this.damageChar(t, z.dmg * (zMult - 1), attacker, w); } // 📊 11/30z9: 냉동 독살 ×2 몫은 조합 딜로 따로
           }
         }
       }
