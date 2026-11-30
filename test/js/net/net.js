@@ -277,7 +277,7 @@ const NET = {
     } else if (msg.type === 'roulette') {
       UI.playRoulette(msg.label, msg.tone, msg.twist === true, msg.bonus === true);
     } else if (msg.type === 'ultMini') {
-      UI.showUltMini(msg.text, msg.color, msg.who || '');
+      UI.showUltMini(msg.text, msg.color, msg.who || '', msg.top === true);
     } else if (msg.type === 'bossUlt') {
       UI.showBossUlt(msg.name, msg.text, msg.icon);
     } else if (msg.type === 'gameover') {
