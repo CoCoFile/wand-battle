@@ -34,6 +34,7 @@ Object.assign(ENGINE, {
         maxHp: CONFIG.HP.solo,
         magics: {},
         initialDrafts: p.isBot ? 0 : 3,
+        noBaseLaser: !p.isBot,
         title: p.title
       });
       if (p.isBot) {
