@@ -456,10 +456,7 @@ Object.assign(SPELLS, {
     if (CONFIG.COMBO2[cb.id]) {
       if (!this.enemiesOf(c, w).length) return;
       w.shake = Math.max(w.shake || 0, 0.35);
-      if (!c.isBot) {
-        if (c.isLocal) UI.showDramatic(cb.awaken, cb.color, cb.name);
-        else if (NET.active && NET.isHost) NET.sendToPeer(c.id, { type: 'dramatic', text: cb.awaken, color: cb.color, sub: cb.name });
-      }
+      if (!c.isBot) this.skillBanner(c, 'awaken:' + cb.id, cb.awaken, cb.color, cb.name);
       this.awaken2(c, cb, w);
       return;
     }

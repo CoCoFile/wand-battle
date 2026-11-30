@@ -219,6 +219,11 @@ const UI = {
     });
   },
 
+  // 🃏 11/30t8: 보너스 황카가 떠 있으면 아래 선택지 잠금 (뽑기나 스킵을 먼저 눌러야 고를 수 있음)
+  lockChoices(el, on) {
+    if (el) el.classList.toggle('choices-locked', !!on);
+  },
+
   // 🎁 보너스 황금 카드 줄 (레벨업 선택창 위): [🃏 눌러서 뽑기] [스킵]
   renderBonusGolden(el, show, onTake) {
     if (!el) return;
@@ -257,7 +262,7 @@ const UI = {
     const current = queue[0];
     this.renderBonusGolden($('#online-bonus-golden'), !!current.bonusGolden, (take) => {
       if (NET.isHost) { ENGINE.takeOnlineBonus(ENGINE.localId, take); this.renderOnlineChoiceSlot(); }
-      else if (NET.hostConn && NET.hostConn.open) { NET.hostConn.send({ type: 'bonus', take }); current.bonusGolden = false; this.renderBonusGolden($('#online-bonus-golden'), false); }
+      else if (NET.hostConn && NET.hostConn.open) { NET.hostConn.send({ type: 'bonus', take }); current.bonusGolden = false; this.renderBonusGolden($('#online-bonus-golden'), false); this.lockChoices(slotsEl, false); }
     });
     badgeEl.textContent = current.isInitial
       ? `시작 마법 (${4 - qLen}/3)`
@@ -274,6 +279,7 @@ const UI = {
         NET.hostConn.send({ type: 'pick', idx });
       }
     });
+    this.lockChoices(slotsEl, !!current.bonusGolden);
   },
 
   updateHUD() {

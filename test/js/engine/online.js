@@ -6,6 +6,7 @@ Object.assign(ENGINE, {
     const c = this.world.chars.find((ch) => ch.id === charId);
     if (!c || c.choiceQueue.length === 0) return;
     const item = c.choiceQueue[0];
+    if (item.bonusGolden) return;   // 🃏 11/30t8: 보너스 황카 뽑기/스킵 먼저
     const chosen = item.choices[idx];
     if (!chosen) return;
 
