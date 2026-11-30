@@ -59,7 +59,7 @@ const DEVPANEL = {
         <button data-a="lv" data-n="1">레벨 +1</button><button data-a="lv" data-n="5">+5</button>
         <button data-a="heal">풀피</button><button data-a="kill">적 전멸</button>
       </div>
-      <div class="dv-t">📈 측정 (시작부터 평균, 초당) <button data-a="mreset">측정 다시</button></div>
+      <div class="dv-t">📈 측정 (시작부터 평균, 초당) <button data-a="mreset">측정 다시</button><button data-a="mall">전부 보기</button></div>
       <div class="dv-live" data-live="stats">-</div>
       <div class="dv-t">🎛️ 기술별 조정 (고르고 바꾸기 · 1 = 원래)</div>
       <div class="dv-s">
@@ -134,7 +134,7 @@ const DEVPANEL = {
     const taken = (s.taken - h.taken) / dt, abs = (s.abs - h.abs) / dt, dealt = (s.dealt - h.dealt) / dt;
     const heal = Math.max(0, (s.hp - h.hp + (s.taken - h.taken)) / dt);
     const me = s.me;
-    const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, this.showAll ? 999 : 10);   // '전부 보기' 누르면 전부
     const name = (k) => k.startsWith('c:') ? (CONFIG.COMBOS.find((c) => c.id === k.slice(2))?.name || k) : k.startsWith('u:') ? (CONFIG.ULTIMATES[k.slice(2)]?.name || k) : (CONFIG.MAGICS[k]?.name || k);
     const m = Math.floor(dt / 60), sec = Math.floor(dt % 60);
     return `<div style="font-size:1.25em">⚔️ 총 DPS <b>${f(dealt)}</b> <small>(${m ? m + '분 ' : ''}${sec}초 · 총 ${f(s.dealt - h.dealt)})</small></div>
@@ -251,6 +251,7 @@ const DEVPANEL = {
       this.comboChanged();
       return this.msg({ '': '조합 전부 원래 규칙', off: '조합 전부 끔', 4: '조합 전부 광기 (내 캐릭만)' }[b.dataset.v]);
     }
+    if (a === 'mall') { this.showAll = !this.showAll; b.textContent = this.showAll ? '10개만' : '전부 보기'; return this.refreshLive(); }
     if (a === 'mreset') { this.base = null; return this.refreshLive(); }
     if (a === 'god') { this.flags.god = b.checked; this.apply(); return; }
     if (a === 'lock') { this.flags.lock = b.checked; return this.msg(b.checked ? '🔒 고정 — 다 잡으면 같은 스테이지가 다시 나와요 (엔딩도 안 남)' : '고정 풀림 — 다음부터 정상 진행'); }
