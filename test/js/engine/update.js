@@ -61,8 +61,9 @@ Object.assign(ENGINE, {
       if (c.shredTimer > 0) { c.shredTimer = Math.max(0, c.shredTimer - dt); if (c.shredTimer === 0) c.shred = 0; } // 🧊 방깍
       if (c.poopTimer > 0) c.poopTimer = Math.max(0, c.poopTimer - dt);
 
-      if (c.regen > 0 && c.hp < c.maxHp) {
-        c.hp = Math.min(c.maxHp, c.hp + c.regen * dt);
+      const regenNow = (c.regen || 0) + c.maxHp * (c.regenPct || 0);   // 🍃 세계수의 잎 = 최대 HP 비율
+      if (regenNow > 0 && c.hp < c.maxHp) {
+        c.hp = Math.min(c.maxHp, c.hp + regenNow * dt);
       }
 
       // 튕겨나가는 중 (바운스 지뢰): 속도만큼 밀리고 점점 감속, 벽에 닿으면 반사
