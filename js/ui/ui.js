@@ -105,7 +105,7 @@ const UI = {
     el.style.setProperty('--glow', color);
     el.innerHTML = `<span class="ult-mini-text dramatic-outline" style="color:color-mix(in srgb, ${color} 55%, #fff)">${escapeHtml(text)}</span>${who ? `<small>${escapeHtml(who)}</small>` : ''}`;
     box.appendChild(el);
-    while (box.children.length > 3) box.firstElementChild.remove(); // 작은 띠라 최대 3개
+    while (box.children.length > (top ? 3 : 2)) box.firstElementChild.remove(); // 아래 띠는 최대 2개, 보스(위)는 3개 (11/30z12)
     setTimeout(() => el.classList.add('out'), 1500);
     setTimeout(() => el.remove(), 1900);
   },
