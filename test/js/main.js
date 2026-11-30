@@ -23,7 +23,7 @@ function gameLoop(ts) {
     NET.smoothClient();   // 참가자: 스냅샷 사이 보간
   }
 
-  if (CONFIG.TEST_BUILD) DEVPANEL.apply(); // 🧪 패널 설정은 다시하기 해도 유지
+  if (CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined') DEVPANEL.apply(); // 🧪 패널 설정은 다시하기 해도 유지
   RENDER.draw();
   requestAnimationFrame(gameLoop);
 }
@@ -31,7 +31,7 @@ function gameLoop(ts) {
 window.onload = function () {
   RENDER.init();
   DOODLE.init();   // ✏️ 낙서 모드 (저장된 설정)
-  if (CONFIG.TEST_BUILD) DEVPANEL.init(); // 🧪 테스트 패널
+  if (CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined') DEVPANEL.init(); // 🧪 테스트 패널
   if (CONFIG.TEST_BUILD) { // 🧪 테스트 서버 표시
     document.title = '🧪 [테스트] ' + document.title;
     const tag = document.createElement('div');
