@@ -9,7 +9,7 @@ Object.assign(SPELLS, {
     const lv = c.magics?.barrier || 0;
     const em = ENGINE.isStageMode() && c.team !== 1 ? B.enemyMult : 1;   // 솔로·파티의 적은 방어·회복 절반
     return {
-      max: Math.round(c.maxHp * Math.min(B.capMax, B.cap[0] + B.cap[1] * lv)),
+      max: Math.round(c.maxHp * Math.min(B.capMax, B.cap[0] + B.cap[1] * lv) * em),   // 적은 흡수량도 절반 (11/30c: 최대 100%라)
       delay: Math.max(B.delayMin, B.delay[0] - B.delay[1] * lv) * (c.cdrMult || 1),
       armor: Math.min(B.armorMax, B.armor[0] + B.armor[1] * lv) * em,        // 🛡️ 켜져 있는 동안 받는 피해 감소
       regen: Math.min(B.regenMax, B.regen[0] + B.regen[1] * lv) * em         // 💚 초당 최대 HP 비율 회복 (상시)
