@@ -156,8 +156,8 @@ Object.assign(SPELLS, {
     };
 
     const applyResult = () => {
-      if (!c.alive) return;
-      const say = (text, color) => { if (world) world.texts.push({ x: c.x, y: c.y - c.r - 22, text, color, life: 1.4 }); };
+      // 11/30: 죽어 있어도 보상은 줌 (전엔 '!c.alive면 return' → 파티에서 죽은 채 고르거나 룰렛 도는 2초 사이에 죽으면 보상이 사라졌음)
+      const say = (text, color) => { if (world && c.alive) world.texts.push({ x: c.x, y: c.y - c.r - 22, text, color, life: 1.4 }); };
       if (kind === 'ult' || kind === 'twist') {
         if (!c.ultLv) c.ultLv = {};
         if (!c.ultimates.includes(pickedUlt)) c.ultimates.push(pickedUlt);
@@ -180,7 +180,7 @@ Object.assign(SPELLS, {
         SFX.play('golden');
         say(`${CONFIG.STATS[pickedStat].name} +1`, '#16a34a');
       } else if (kind === 'poop') {
-        c.poopTimer = 5.0;
+        if (c.alive) c.poopTimer = 5.0;
         if (c.isLocal) SFX.play('poop');
         tell('똥!똥!똥!', '#92400e', '5초간 행동 불가');
       } else if (kind === 'enrage') { // 👹 적(상대) 전원 10초간 공격 속도 ×1.5
