@@ -111,7 +111,7 @@ Object.assign(SPELLS, {
     const n = (id) => (c.statCounts && c.statCounts[id]) || 0;
     const rb = c.relicBonus || {};
     if (c.baseAtk == null) { c.baseAtk = c.atkMult || 1; c.baseArea = c.areaMult || 1; c.baseCdr = c.cdrMult || 1; c.baseArmor = c.armor || 0; }
-    c.atkMult = c.baseAtk * (1 + this.statParts(n('atk'), 'atk') + (rb.atk || 0) / 100);
+    c.atkMult = c.baseAtk * (1 + this.statParts(n('atk'), 'atk')) * (1 + (rb.atk || 0) / 100);   // 11/30z28: 지팡이는 총 딜에 곱하기 (카드와 따로)
     c.areaMult = c.baseArea * (1 + this.statParts(n('area'), 'area') + (rb.area || 0) / 100);
     const arm = 1 - (1 - c.baseArmor) * (1 - this.statParts(n('armor'), 'armor')) * (1 - (rb.armor || 0) / 100);
     c.armor = Math.min(V.armorMax, arm);

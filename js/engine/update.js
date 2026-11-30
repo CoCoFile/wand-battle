@@ -137,7 +137,12 @@ Object.assign(ENGINE, {
       if (!c.isSmallMob && (!this.isStageMode() || c.team === 1)) {
         for (let i = w.orbs.length - 1; i >= 0; i--) {
           const o = w.orbs[i];
-          if (dist(c.x, c.y, o.x, o.y) <= c.r + o.r + 10 + (c.pickupBonus || 0)) { // pickupBonus: 탐욕의 손아귀 유물
+          const od = dist(c.x, c.y, o.x, o.y), reach = c.r + o.r + 10;
+          if (c.pickupBonus > 0 && od > reach && od <= reach + c.pickupBonus) {   // 🧲 11/30z28: 손아귀 = 범위 안 구슬이 나한테 빨려옴
+            const step = Math.min(od - reach + 1, 520 * dt);
+            o.x += ((c.x - o.x) / od) * step; o.y += ((c.y - o.y) / od) * step;
+          }
+          if (dist(c.x, c.y, o.x, o.y) <= reach) { // 닿으면 흡수
             w.orbs.splice(i, 1);
             if (o.hp > 0) {
               c.hp = Math.min(c.maxHp, c.hp + o.hp);
