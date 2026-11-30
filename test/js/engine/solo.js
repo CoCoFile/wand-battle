@@ -354,7 +354,7 @@ Object.assign(ENGINE, {
     this.world.projs = [];
     this.world.beams = [];
     this.world.waves = [];
-    this.world.zones = [];
+    this.world.zones = []; this.world._zoneIdx = null;   // 🚀 장판 합치기 목록도 새로
     this.world.warns = [];
     this.world.clones = [];
     this.world.bossTimers = [];

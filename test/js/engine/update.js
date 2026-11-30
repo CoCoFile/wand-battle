@@ -293,12 +293,12 @@ Object.assign(ENGINE, {
   // 독/빙결 플라스크가 떨어진 자리에 장판 생성
   dropFlaskZone(p, w) {
     if (p.kind === 'poison') {
-      w.zones.push({
+      SPELLS.addZone(w, {
         kind: 'poison', src: p.src || 'poison', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
         x: p.x, y: p.y, r: p.zoneR, dmg: p.dmg, tick: 0.32, life: 3.0, maxLife: 3.0, color: '#16A34A'
       });
     } else if (p.kind === 'frost') {
-      w.zones.push({
+      SPELLS.addZone(w, {
         kind: 'frost', src: p.src || 'frost', skillUid: p.skillUid, ownerId: p.ownerId, team: p.team,
         x: p.x, y: p.y, r: p.zoneR, dmg: p.dmg, shred: p.shred, tick: 0.05, life: p.zoneLife, maxLife: p.zoneLife, color: '#38BDF8'
       });
@@ -581,6 +581,7 @@ Object.assign(ENGINE, {
       rg.r += ((rg.maxR - rg.r) * 10) * dt;
       if (rg.life <= 0) w.rings.splice(i, 1);
     }
+    if (w.texts.length > 120) w.texts.splice(0, w.texts.length - 120);   // 🚀 11/30z30: 데미지 숫자 최대 120개 (오래된 것부터 지움)
     for (let i = w.particles.length - 1; i >= 0; i--) {
       const pt = w.particles[i];
       pt.life -= dt;
