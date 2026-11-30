@@ -389,25 +389,27 @@ const UI = {
     for (const [mid, lv] of Object.entries(c.magics || {})) {
       const info = CONFIG.MAGICS[mid];
       if (!info || !(lv > 0)) continue;
-      badges.push(`<span class="${base} border-slate-900" style="background:${info.bg}; color:${info.color}">${info.icon} ${info.name} Lv.${Number(lv)}</span>`);
+      const mLabel = withStats ? `${info.icon} ${info.name} Lv.${Number(lv)}` : `${info.icon} Lv.${Number(lv)}`; // 하단 HUD는 짧게 (11/30k)
+      badges.push(`<span class="${base} border-slate-900" style="background:${info.bg}; color:${info.color}" title="${escapeHtml(info.name)}">${mLabel}</span>`);
     }
     for (const uid of (c.ultimates || [])) {
       const u = CONFIG.ULTIMATES[uid];
       if (!u) continue;
       const n = Number((c.ultLv || {})[uid]) || 1;
-      badges.push(`<span class="${base} border-amber-500 bg-amber-100 text-amber-900">${u.icon} ${u.name}${n > 1 ? ` ×${n}` : ''}</span>`);
+      const uLabel = withStats ? `${u.icon} ${u.name}${n > 1 ? ` ×${n}` : ''}` : `${u.icon}${n > 1 ? `×${n}` : ''}`;
+      badges.push(`<span class="${base} border-amber-500 bg-amber-100 text-amber-900" title="${escapeHtml(u.name)}">${uLabel}</span>`);
     }
     for (const { cb, tier } of SPELLS.activeCombos(c)) { // 🔗 조합 (단계 = Lv.2/5/8/12, 각성은 ★). HUD(withStats=false)는 짧게
       const lvTxt = tier >= 4 ? '★각성' : 'Lv.' + SPELLS.comboTierLv(tier);
       const label = withStats ? `${cb.icon} ${escapeHtml(cb.name)} ${lvTxt}` : `${cb.icon} ${lvTxt}`;
       badges.push(`<span class="${base} border-slate-900 text-white" style="background:${safeColor(cb.color)}" title="${escapeHtml(cb.name)}">${label}</span>`);
     }
-    if (withStats) {
-      for (const [sid, n] of Object.entries(c.statCounts || {})) {
-        const st = CONFIG.STATS[sid];
-        if (!st || !(n > 0)) continue;
-        badges.push(`<span class="${base} border-slate-400" style="background:${st.bg}; color:${st.color}">${st.icon} ${st.name} ×${Number(n)}</span>`);
-      }
+    // 스탯 카드: 결산은 이름까지, 하단 HUD는 짧게 아이콘×장수 (11/30k)
+    for (const [sid, n] of Object.entries(c.statCounts || {})) {
+      const st = CONFIG.STATS[sid];
+      if (!st || !(n > 0)) continue;
+      const label = withStats ? `${st.icon} ${st.name} ×${Number(n)}` : `${st.icon}×${Number(n)}`;
+      badges.push(`<span class="${base} border-slate-400" style="background:${st.bg}; color:${st.color}" title="${escapeHtml(st.name)}">${label}</span>`);
     }
     return badges.join('');
   },

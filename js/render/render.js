@@ -8,6 +8,8 @@ const RENDER = {
     this.canvas = $('#game-canvas');
     this.ctx = this.canvas.getContext('2d');
     window.addEventListener('resize', () => this.resize());
+    // 하단 HUD가 두 줄이 되는 등 화면 칸 크기가 바뀌어도 맞춤 (11/30k)
+    if (typeof ResizeObserver !== 'undefined' && $('#canvas-wrap')) new ResizeObserver(() => this.resize()).observe($('#canvas-wrap'));
     this.resize();
   },
 
@@ -24,8 +26,10 @@ const RENDER = {
       cw = rect.height * aspect;
     }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.style.width = `${Math.floor(cw)}px`;
-    this.canvas.style.height = `${Math.floor(ch)}px`;
+    const sw = `${Math.floor(cw)}px`, sh = `${Math.floor(ch)}px`;
+    if (this.canvas.style.width === sw && this.canvas.style.height === sh && this.canvas.width === Math.floor(CONFIG.W * dpr)) return; // 그대로면 건드리지 않음
+    this.canvas.style.width = sw;
+    this.canvas.style.height = sh;
     this.canvas.width = Math.floor(CONFIG.W * dpr);
     this.canvas.height = Math.floor(CONFIG.H * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

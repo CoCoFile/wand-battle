@@ -151,3 +151,6 @@ html, body {
 .bonus-skip-btn { padding: 2px 8px; border-radius: 8px; border: 2px solid #94a3b8; background: #f1f5f9; color: #475569;
   font-weight: 800; font-size: 11px; cursor: pointer; }
 .bonus-skip-btn:hover { background: #e2e8f0; }
+
+/* 하단 HUD 배지: 넘치면 옆으로 숨지 말고 다음 줄로 (11/30k — 스탯이 안 보이던 문제) */
+#hud-skills-bar { flex-wrap: wrap; overflow: visible; row-gap: 3px; }
