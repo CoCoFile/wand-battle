@@ -78,6 +78,8 @@ Object.assign(ENGINE, {
   damageChar(target, rawDmg, attacker, world, ignoreArmor = false) {
     if (!target || !target.alive) return;
     if (target.godMode) return;                         // 🧪 테스트 패널 무적
+    const guard = CONFIG.IFRAME && target.team === 1 && !target.isSmallMob && this.isStageMode();   // 🛡️ 내 편 (솔로·파티)
+    if (guard && target.iframeT > 0) return;           // 🛡️ 0.3초 무적 중 (장판 틱 포함 전부 무시)
     const tune = CONFIG.TUNE[this.dmgSrc];                // 🧪 기술별 피해 조정 (내 편만)
     if (tune && tune.dmg != null && attacker && this.isTuned(attacker)) rawDmg *= tune.dmg;
     const bal = CONFIG.DMG_BAL[this.dmgSrc];               // ⚖️ 밸런스 배율 (플레이어 쪽만)
@@ -105,6 +107,7 @@ Object.assign(ENGINE, {
     target.hp -= finalDmg;
     target.dmgTaken = (target.dmgTaken || 0) + finalDmg;   // 🧪 받은 피해 누적 (테스트 패널 초당 표시)
     target.hurtTimer = 0.14;
+    if (guard && finalDmg >= target.maxHp * CONFIG.IFRAME.trigger) target.iframeT = CONFIG.IFRAME.time;   // 🛡️ 크게 맞으면 잠깐 무적
 
     if (world && !ignoreArmor) {
       world.texts.push({
