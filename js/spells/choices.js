@@ -129,23 +129,29 @@ Object.assign(SPELLS, {
     const pickedUlt = ultKeys[randInt(0, ultKeys.length - 1)];
     const statKeys = Object.keys(CONFIG.STATS);
     const pickedStat = statKeys[randInt(0, statKeys.length - 1)];
-    const owned = Object.keys(c.magics || {}).filter((m) => (c.magics[m] || 0) > 0 && CONFIG.MAGICS[m]);
-    const magicPool = owned.length ? owned : Object.keys(CONFIG.MAGICS);
-    const pickedMagic = magicPool[randInt(0, magicPool.length - 1)];
+    // 💎 잭팟 (11/30z3): 가진 마법만 → 마법 8종 + 스탯 전부 중 아무거나 +2
+    const jackPool = [...Object.keys(CONFIG.MAGICS).map((id) => ['magic', id]), ...statKeys.map((id) => ['stat', id])];
+    const [jackType, jackId] = jackPool[randInt(0, jackPool.length - 1)];
+    const pickedMagic = jackType === 'magic' ? jackId : null;
+    const JK = jackType === 'magic' ? CONFIG.MAGICS[jackId] : CONFIG.STATS[jackId];
+    // 🌟 특급 (11/30z3): 궁극기 2개 — 따로 뽑아서 같은 게 나오면 ×2
+    const pickedUlt2 = ultKeys[randInt(0, ultKeys.length - 1)];
     const nextLv = ((c.ultLv || {})[pickedUlt] || 0) + 1;
     const U = CONFIG.ULTIMATES[pickedUlt];
     const ultLabel = `${U.icon} ${U.name}${nextLv > 1 ? ` ×${nextLv}` : ''}`;
-    const M = CONFIG.MAGICS[pickedMagic] || {};
+    const ultTag = (id, plus) => { const u = CONFIG.ULTIMATES[id], lv = ((c.ultLv || {})[id] || 0) + plus; return `${u.icon} ${u.name}${lv > 1 ? ` ×${lv}` : ''}`; };
+    const doubleLabel = pickedUlt2 === pickedUlt ? ultTag(pickedUlt, 2) : `${ultTag(pickedUlt, 1)} + ${ultTag(pickedUlt2, 1)}`;
     const label = {
+      double: `🌟 특급! ${doubleLabel}`,
       ult: `🎉 ${ultLabel}`,
       twist: `🎁 꽝인 줄 알았지? ${ultLabel}`,
-      jackpot: `💎 잭팟! ${M.icon || ''} ${M.name || pickedMagic} +2`,
+      jackpot: `💎 잭팟! ${JK.icon || ''} ${JK.name || jackId} +2`,
       stat: `📈 ${CONFIG.STATS[pickedStat].icon} ${CONFIG.STATS[pickedStat].name} +1`,
       poop: '💩 꽝!',
       enrage: '👹 적 분노!',
       snail: '🐌 느림보!'
     }[kind];
-    const tone = kind === 'jackpot' ? 'jackpot' : (kind === 'poop' || kind === 'enrage' || kind === 'snail') ? 'bust' : 'win';
+    const tone = (kind === 'jackpot' || kind === 'double') ? 'jackpot' : (kind === 'poop' || kind === 'enrage' || kind === 'snail') ? 'bust' : 'win';
 
     if (c.isLocal) {
       UI.playRoulette(label, tone, kind === 'twist', bonus);
@@ -161,18 +167,27 @@ Object.assign(SPELLS, {
     const applyResult = () => {
       // 11/30: 죽어 있어도 보상은 줌 (전엔 '!c.alive면 return' → 파티에서 죽은 채 고르거나 룰렛 도는 2초 사이에 죽으면 보상이 사라졌음)
       const say = (text, color) => { if (world && c.alive) world.texts.push({ x: c.x, y: c.y - c.r - 22, text, color, life: 1.4 }); };
-      if (kind === 'ult' || kind === 'twist') {
+      const giveUlt = (id) => {
         if (!c.ultLv) c.ultLv = {};
-        if (!c.ultimates.includes(pickedUlt)) c.ultimates.push(pickedUlt);
-        c.ultLv[pickedUlt] = (c.ultLv[pickedUlt] || 0) + 1;
-        c.ultCooldowns[pickedUlt] = 0.4;
+        if (!c.ultimates.includes(id)) c.ultimates.push(id);
+        c.ultLv[id] = (c.ultLv[id] || 0) + 1;
+        c.ultCooldowns[id] = 0.4;
+      };
+      if (kind === 'ult' || kind === 'twist') {
+        giveUlt(pickedUlt);
         SFX.play('golden');
         const n = c.ultLv[pickedUlt];
         say(`${U.name}${n > 1 ? ` ×${n}` : ''}!`, '#d97706');
-      } else if (kind === 'jackpot') {
-        this.applyChoice(c, { type: 'magic', id: pickedMagic, gain: 2 }, world);
+      } else if (kind === 'double') {   // 🌟 특급: 궁극기 2개
+        giveUlt(pickedUlt); giveUlt(pickedUlt2);
         SFX.play('golden');
-        say(`💎 ${M.name || pickedMagic} +2`, '#d97706');
+        say(`🌟 ${doubleLabel}`, '#d97706');
+        if (world) for (let k = 0; k < 3; k++) world.rings.push({ x: c.x, y: c.y, r: 10, maxR: 90 + k * 50, life: 0.35 + k * 0.12, maxLife: 0.35 + k * 0.12, color: '#f59e0b' });
+      } else if (kind === 'jackpot') {
+        if (jackType === 'magic') this.applyChoice(c, { type: 'magic', id: jackId, gain: 2 }, world);
+        else { this.applyChoice(c, { type: 'stat', id: jackId }, world); this.applyChoice(c, { type: 'stat', id: jackId }, world); }
+        SFX.play('golden');
+        say(`💎 ${JK.name || jackId} +2`, '#d97706');
         if (world) { // 동전 파티클 + 금색 링
           for (let k = 0; k < 3; k++) world.rings.push({ x: c.x, y: c.y, r: 10, maxR: 90 + k * 50, life: 0.35 + k * 0.12, maxLife: 0.35 + k * 0.12, color: '#f59e0b' });
           this.spawnParticles(world, c.x, c.y, '#fbbf24', 30, 300);
