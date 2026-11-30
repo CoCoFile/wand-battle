@@ -100,7 +100,7 @@ Object.assign(SPELLS, {
     const V = CONFIG.STAT_VALUES;
     if (id === 'atk') return V.atk * n;
     if (id === 'area') return V.area * n;
-    if (id === 'armor') return V.armorMax * n / (n + V.armorK);
+    if (id === 'armor') return V.armorPer ? Math.min(V.armorMax, 1 - Math.pow(V.armorPer, n)) : V.armorMax * n / (n + V.armorK);
     if (id === 'cdr') return V.cdrMax * n / (n + V.cdrK);
     return 0;
   },
