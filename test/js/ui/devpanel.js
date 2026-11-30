@@ -77,6 +77,9 @@ const DEVPANEL = {
       </div>
       <div class="dv-s"><button data-a="tset">적용</button><button data-a="tdel">이 기술 원래대로</button><button data-a="tclear">전부 원래대로</button></div>
       <div class="dv-live" data-live="tunes"></div>
+      <div class="dv-t">🔗 조합 켜기/끄기·단계 (자동 = 원래 규칙 · 끔 = 모두에게 꺼짐 · 단계 = 내 캐릭만 그 단계로, 3개 제한 무시)</div>
+      <div class="dv-s"><button data-a="cball" data-v="">전부 자동</button><button data-a="cball" data-v="off">전부 끔</button><button data-a="cball" data-v="4">전부 광기</button><span data-live="cbnow" style="flex:1;min-width:200px"></span></div>
+      <div class="dv-g">${CONFIG.COMBOS.map((cb) => `<div class="dv-r"><span title="${cb.name}">${cb.icon} ${cb.name}</span><select data-f="cb" data-id="${cb.id}">${[['', '자동'], ['off', '끔'], ['1', '1단계'], ['2', '2단계'], ['3', '3단계'], ['4', '광기']].map(([v, t]) => `<option value="${v}" ${String(CONFIG.COMBO_FORCE[cb.id] ?? '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
       <div class="dv-t">마법 레벨</div>
       <div class="dv-g">${Object.entries(M).map(([id, m]) => `<div class="dv-r"><span>${m.icon} ${m.name}</span><button data-a="mg" data-id="${id}" data-n="-1">−</button><b data-live="mg-${id}">0</b><button data-a="mg" data-id="${id}" data-n="1">+</button><button data-a="mg" data-id="${id}" data-n="5">+5</button></div>`).join('')}</div>
       <div class="dv-t">스탯 카드</div>
@@ -151,6 +154,8 @@ const DEVPANEL = {
     const me = this.me();
     const set = (k, v) => { const e = this.el.querySelector(`[data-live="${k}"]`); if (e) e.textContent = v; };
     set('deaths', `(사망 ${me?.deaths || 0})`);
+    const on = me ? SPELLS.activeCombos(me) : [];
+    set('cbnow', on.length ? '지금 켜짐: ' + on.map((x) => `${x.cb.icon}${x.tier >= 4 ? '광기' : x.tier + '단계'}`).join(' ') : '지금 켜진 조합 없음');
     for (const id of Object.keys(CONFIG.MAGICS)) set('mg-' + id, me?.magics?.[id] || 0);
     for (const id of Object.keys(CONFIG.STATS)) set('st-' + id, me?.statCounts?.[id] ? `(${me.statCounts[id]})` : '');
   },
@@ -184,7 +189,21 @@ const DEVPANEL = {
     for (const [f, k] of [['tdmg', 'dmg'], ['tsize', 'size'], ['tspeed', 'speed'], ['tcd', 'cd']]) { const i = this.el.querySelector(`[data-f="${f}"]`); if (i) i.value = t[k] ?? 1; }
   },
 
+  // 🔗 조합 강제 바꾼 뒤: 캐시 지우고 알림 갱신
+  setCombo(id, v) {
+    if (v === '' || v == null) delete CONFIG.COMBO_FORCE[id];
+    else CONFIG.COMBO_FORCE[id] = v === 'off' ? 'off' : Number(v);
+  },
+  comboChanged() {
+    const w = ENGINE.world;
+    for (const c of (w ? w.chars : [])) c._comboSig = null;
+    const me = this.me();
+    if (me && w) SPELLS.comboCheck(me, w);
+    this.refreshLive();
+  },
+
   onInput(e) {
+    if (e.target.dataset.f === 'cb') { this.setCombo(e.target.dataset.id, e.target.value); return this.comboChanged(); }
     if (e.target.dataset.f === 'tsrc') return this.onTuneSrc();
     if (e.target.dataset.f === 'speed') {
       ENGINE.debugSpeed = Number(e.target.value) || 1;
@@ -225,6 +244,12 @@ const DEVPANEL = {
       }
       const cur = this.getPath(path);
       return this.msg(`${path} = ${cur === undefined ? '(없음)' : JSON.stringify(cur)}`);
+    }
+    if (a === 'cball') {
+      for (const cb of CONFIG.COMBOS) this.setCombo(cb.id, b.dataset.v);
+      this.el.querySelectorAll('[data-f="cb"]').forEach((s) => { s.value = b.dataset.v; });
+      this.comboChanged();
+      return this.msg({ '': '조합 전부 원래 규칙', off: '조합 전부 끔', 4: '조합 전부 광기 (내 캐릭만)' }[b.dataset.v]);
     }
     if (a === 'mreset') { this.base = null; return this.refreshLive(); }
     if (a === 'god') { this.flags.god = b.checked; this.apply(); return; }

@@ -9,8 +9,10 @@ Object.assign(SPELLS, {
   comboTier(c, id) {
     if (!c || !c.magics) return 0;
     if (c.team !== 1 && !c.isBoss && ENGINE.isStageMode()) return 0; // 11/30t: 솔로·파티 일반 몹은 조합 X (보스만)
-    const top = this.comboTop(c);
-    const t = top.has(id) ? this.comboRawTier(c, id) : 0;
+    const F = CONFIG.COMBO_FORCE[id];                                 // 🧪 테스트 패널 강제
+    const forced = F === 'off' ? 0 : (F > 0 && c.isLocal) ? F : -1;
+    const top = forced >= 0 ? null : this.comboTop(c);
+    const t = forced >= 0 ? forced : top.has(id) ? this.comboRawTier(c, id) : 0;
     if (t > 0 && this.srcOn) ENGINE.dmgSrc = 'c:' + id;      // 📊 이 조합 효과로 들어가는 딜 (훅 안에서만)
     return t;
   },
@@ -30,9 +32,12 @@ Object.assign(SPELLS, {
     const m = c.magics;
     let sig = '';
     for (const k in m) sig += k + m[k] + ',';
+    sig += JSON.stringify(CONFIG.COMBO_FORCE);   // 🧪 강제 바뀌면 다시 계산
     if (c._comboSig === sig && c._comboTop) return c._comboTop;
     const list = [];
     CONFIG.COMBOS.forEach((cb, i) => {
+      const F = CONFIG.COMBO_FORCE[cb.id];
+      if (F === 'off' || (F > 0 && c.isLocal)) return;   // 🧪 끈 건 빠지고, 강제로 켠 건 3개 제한과 따로
       const t = this.comboRawTier(c, cb.id);
       if (t > 0) list.push({ id: cb.id, t, sum: (m[cb.a] || 0) + (m[cb.b] || 0), i });
     });
