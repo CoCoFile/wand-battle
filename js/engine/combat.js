@@ -4,6 +4,7 @@ Object.assign(ENGINE, {
   grantXp(c, amount, world) {
     if (!c || !c.alive || c.isSmallMob) return;
     if (this.isStageMode() && c.team !== 1) return; // 솔로·파티의 적은 레벨업(=풀회복) 안 함
+    if (c.noLevelUp) return;                        // 🧪 테스트 패널: 레벨업 막기 (경험치 안 받음)
     c.xp += amount * (c.xpMult || 1); // xpMult: 고대 마도서 유물
     while (c.xp >= c.nextXp) {
       c.xp -= c.nextXp;
