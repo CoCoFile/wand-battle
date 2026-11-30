@@ -137,13 +137,13 @@ html, body {
 /* 🎁 레벨업 보너스 룰렛이 레벨업 선택창(z-40) 위로 보이게 (11/30b) */
 #roulette-overlay { z-index: 45; }
 
-/* 🎁 보너스 황금 카드 줄 (11/30g) */
-.bonus-golden-row { display: flex; align-items: stretch; gap: 6px; }
-.bonus-golden-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px;
-  border-radius: 12px; border: 2px solid #b45309; font-weight: 900; font-size: 14px; color: #78350f; cursor: pointer;
-  background: linear-gradient(90deg, #fde68a, #fff7d6, #fcd34d); }
+/* 🎁 보너스 황금 카드 줄 (11/30g, 11/30h: 가운데·글자 크기에 맞게) */
+.bonus-golden-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bonus-golden-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px;
+  border-radius: 10px; border: 2px solid #b45309; font-weight: 900; font-size: 13px; color: #78350f; cursor: pointer;
+  background: linear-gradient(90deg, #fde68a, #fff7d6, #fcd34d); white-space: nowrap; }
 .bonus-golden-btn span { font-size: 11px; font-weight: 800; color: #92400e; }
 .bonus-golden-btn:hover { filter: brightness(1.05); }
-.bonus-skip-btn { padding: 4px 10px; border-radius: 10px; border: 2px solid #94a3b8; background: #f1f5f9; color: #475569;
-  font-weight: 800; font-size: 11px; cursor: pointer; align-self: center; }
+.bonus-skip-btn { padding: 2px 8px; border-radius: 8px; border: 2px solid #94a3b8; background: #f1f5f9; color: #475569;
+  font-weight: 800; font-size: 11px; cursor: pointer; }
 .bonus-skip-btn:hover { background: #e2e8f0; }

@@ -60,10 +60,7 @@ Object.assign(SPELLS, {
     });
     // 🃏 황카만 뽑기 모드 (온라인 옵션): 레벨업 선택지 3장이 전부 황금 카드
     if (ENGINE.mode === 'online' && ENGINE.goldenOnly) return [golden(), golden(), golden()];
-    // 10% 확률로 마지막 슬롯을 황금 카드로 교체
-    if (Math.random() < 0.10 + (c.goldenBonus || 0) && choices.length === 3) { // goldenBonus: 운명의 금화 유물
-      choices[2] = golden();
-    }
+    // 11/30h: 기본 3장 안에는 황금 카드 없음 → 선택창 위 '보너스 황금 카드'(rollLevelBonus)로만 뜸
     return choices;
   },
 
@@ -121,9 +118,9 @@ Object.assign(SPELLS, {
   },
 
   // 🎁 레벨업 보너스 황금 카드 (11/30g): 레벨업 선택창 위에 일정 확률로 뜸 → 누르면 룰렛, 스킵 가능 (선택과 별개)
-  rollLevelBonus() {
+  rollLevelBonus(c) {
     if (ENGINE.mode === 'online' && ENGINE.goldenOnly) return false;   // 황카만 모드는 이미 전부 황카
-    return Math.random() < (CONFIG.LEVEL_BONUS_GOLDEN || 0);
+    return Math.random() < (CONFIG.LEVEL_BONUS_GOLDEN || 0) + ((c && c.goldenBonus) || 0); // goldenBonus: 운명의 금화 유물 +5%p
   },
 
   resolveGoldenCard(c, world, bonus = false) {

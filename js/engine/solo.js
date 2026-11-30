@@ -182,7 +182,7 @@ Object.assign(ENGINE, {
       this.paused = true;
       if (titleEl) titleEl.textContent = `레벨 업! Lv.${player.lv}`;
       this.soloCurrentChoices = SPELLS.generateChoices(player);
-      this.soloBonusGolden = SPELLS.rollLevelBonus();          // 🎁 보너스 황카 (11/30g)
+      this.soloBonusGolden = SPELLS.rollLevelBonus(player);          // 🎁 보너스 황카 (11/30g)
       this.renderSoloChoiceModal();
       return;
     }
