@@ -172,6 +172,7 @@ Object.assign(ENGINE, {
       this.paused = true;
       const step = 4 - this.soloInitialDrafts;
       if (titleEl) titleEl.textContent = `시작 마법 선택 (${step} / 3)`;
+      this.soloBonusGolden = false;
       this.soloCurrentChoices = SPELLS.generateInitialSpellChoices(player);
       this.renderSoloChoiceModal();
       return;
@@ -181,6 +182,7 @@ Object.assign(ENGINE, {
       this.paused = true;
       if (titleEl) titleEl.textContent = `레벨 업! Lv.${player.lv}`;
       this.soloCurrentChoices = SPELLS.generateChoices(player);
+      this.soloBonusGolden = SPELLS.rollLevelBonus();          // 🎁 보너스 황카 (11/30g)
       this.renderSoloChoiceModal();
       return;
     }
@@ -233,6 +235,7 @@ Object.assign(ENGINE, {
     UI.renderChoiceCards($('#solo-choice-cards'), this.soloCurrentChoices, (idx) => {
       this.pickSoloChoice(idx);
     });
+    UI.renderBonusGolden($('#solo-bonus-golden'), this.soloBonusGolden, (take) => this.takeSoloBonus(take));
     $('#modal-solo-choice').classList.remove('hidden');
   },
 
@@ -246,10 +249,19 @@ Object.assign(ENGINE, {
       this.soloInitialDrafts--;
     } else if (this.soloPendingLevels > 0) {
       this.soloPendingLevels--;
-      SPELLS.maybeLevelBonus(player, this.world, choice);   // 🎁 레벨업 보너스 황카
     }
+    this.soloBonusGolden = false;   // 안 누르고 카드 고르면 보너스는 지나감
     UI.updateHUD();
     this.openNextSoloChoice();
+  },
+
+  // 🎁 보너스 황카: 누르면 룰렛(선택창은 그대로), 스킵하면 사라짐
+  takeSoloBonus(take) {
+    const player = this.getLocalChar();
+    if (!player || !this.soloBonusGolden) return;
+    this.soloBonusGolden = false;
+    UI.renderBonusGolden($('#solo-bonus-golden'), false);
+    if (take) SPELLS.resolveGoldenCard(player, this.world, true);
   },
 
   rerollSoloChoice() {

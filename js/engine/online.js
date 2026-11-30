@@ -11,7 +11,6 @@ Object.assign(ENGINE, {
 
     SPELLS.applyChoice(c, chosen, this.world);
     c.choiceQueue.shift();
-    if (!item.isInitial) SPELLS.maybeLevelBonus(c, this.world, chosen);   // 🎁 레벨업 보너스 황카
 
     if (c.initialDrafts > 0) {
       c.initialDrafts--;
@@ -23,6 +22,16 @@ Object.assign(ENGINE, {
         });
       }
     }
+  },
+
+  // 🎁 보너스 황카 (11/30g): 맨 앞 선택지에 붙은 보너스 황카를 누르거나(take) 스킵
+  takeOnlineBonus(charId, take) {
+    if (!this.world) return;
+    const c = this.world.chars.find((ch) => ch.id === charId);
+    const item = c && c.choiceQueue[0];
+    if (!item || !item.bonusGolden) return;
+    item.bonusGolden = false;
+    if (take) SPELLS.resolveGoldenCard(c, this.world, true);
   },
 
   rerollOnlinePick(charId) {

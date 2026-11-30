@@ -219,6 +219,17 @@ const UI = {
     });
   },
 
+  // 🎁 보너스 황금 카드 줄 (레벨업 선택창 위): [🃏 눌러서 뽑기] [스킵]
+  renderBonusGolden(el, show, onTake) {
+    if (!el) return;
+    if (!show) { el.innerHTML = ''; el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <button data-bonus="take" class="bonus-golden-btn gold-card-glow animate-pop">🃏 보너스 황금 카드! <span>눌러서 뽑기</span></button>
+      <button data-bonus="skip" class="bonus-skip-btn">스킵</button>`;
+    el.querySelectorAll('[data-bonus]').forEach((b) => b.addEventListener('click', () => onTake && onTake(b.dataset.bonus === 'take')));
+  },
+
   renderOnlineChoiceSlot() {
     const slotsEl = $('#online-choice-slots');
     const badgeEl = $('#online-queue-badge');
@@ -230,6 +241,7 @@ const UI = {
     const qLen = queue.length;
 
     if (qLen === 0) {
+      this.renderBonusGolden($('#online-bonus-golden'), false);
       badgeEl.textContent = '대기 중';
       badgeEl.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
       rerollCntEl.textContent = '0';
@@ -242,6 +254,10 @@ const UI = {
     }
 
     const current = queue[0];
+    this.renderBonusGolden($('#online-bonus-golden'), !!current.bonusGolden, (take) => {
+      if (NET.isHost) { ENGINE.takeOnlineBonus(ENGINE.localId, take); this.renderOnlineChoiceSlot(); }
+      else if (NET.hostConn && NET.hostConn.open) { NET.hostConn.send({ type: 'bonus', take }); current.bonusGolden = false; this.renderBonusGolden($('#online-bonus-golden'), false); }
+    });
     badgeEl.textContent = current.isInitial
       ? `시작 마법 (${4 - qLen}/3)`
       : qLen > 1 ? `선택 ×${qLen}` : '선택!';

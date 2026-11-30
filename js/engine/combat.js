@@ -28,12 +28,13 @@ Object.assign(ENGINE, {
           const botChoices = SPELLS.generateChoices(c);
           const pick = botChoices[randInt(0, botChoices.length - 1)];
           SPELLS.applyChoice(c, pick, world);
-          SPELLS.maybeLevelBonus(c, world, pick);
+          if (SPELLS.rollLevelBonus()) SPELLS.resolveGoldenCard(c, world, true);   // 🎁 봇은 보너스 황카 바로 뽑음
         } else {
           c.choiceQueue.push({
             isInitial: false,
             rerolls: 1 + (c.extraRerolls || 0),
-            choices: SPELLS.generateChoices(c)
+            choices: SPELLS.generateChoices(c),
+            bonusGolden: SPELLS.rollLevelBonus()   // 🎁 보너스 황카 (11/30g)
           });
           if (c.isLocal) UI.renderOnlineChoiceSlot();
         }

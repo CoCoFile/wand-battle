@@ -120,14 +120,10 @@ Object.assign(SPELLS, {
     return 'stat';
   },
 
-  // 🎁 레벨업 보너스 (11/30b): 레벨업 카드를 고른 뒤 일정 확률로 황금 카드 룰렛 한 번 더 (고른 카드와 별개)
-  maybeLevelBonus(c, world, chosen) {
-    if (!c || c.isSmallMob) return;
-    if (ENGINE.mode === 'online' && ENGINE.goldenOnly) return;   // 황카만 모드는 이미 전부 황카
-    if (chosen && chosen.type === 'golden') return;             // 방금 황카 골랐으면 룰렛 겹치지 않게
-    if (Math.random() >= (CONFIG.LEVEL_BONUS_GOLDEN || 0)) return;
-    if (c.isBot) { this.resolveGoldenCard(c, world, true); return; }
-    setTimeout(() => { if (ENGINE.world === world) this.resolveGoldenCard(c, world, true); }, 350);
+  // 🎁 레벨업 보너스 황금 카드 (11/30g): 레벨업 선택창 위에 일정 확률로 뜸 → 누르면 룰렛, 스킵 가능 (선택과 별개)
+  rollLevelBonus() {
+    if (ENGINE.mode === 'online' && ENGINE.goldenOnly) return false;   // 황카만 모드는 이미 전부 황카
+    return Math.random() < (CONFIG.LEVEL_BONUS_GOLDEN || 0);
   },
 
   resolveGoldenCard(c, world, bonus = false) {

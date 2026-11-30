@@ -230,6 +230,8 @@ const NET = {
       if (Number.isInteger(msg.idx) && msg.idx >= 0 && msg.idx < 3) ENGINE.applyOnlinePick(conn.peer, msg.idx);
     } else if (msg.type === 'reroll') {
       ENGINE.rerollOnlinePick(conn.peer);
+    } else if (msg.type === 'bonus') {
+      ENGINE.takeOnlineBonus(conn.peer, msg.take === true);
     } else if (msg.type === 'spectate') {
       if (!this.isRunning()) this.setSpectator(conn.peer, msg.on === true);
     }
