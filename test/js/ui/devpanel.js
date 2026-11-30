@@ -4,6 +4,17 @@
 
 const DEVPANEL = {
   open: false,
+  flags: { god: false, revive: false, lv: 'normal', lock: false }, // 캐릭터가 아니라 여기 저장 → 죽고 다시하기 해도 유지 (11/30t6)
+
+  // 매 프레임: 내 캐릭터에 패널 설정 입힘 (방장이면 내 캐릭만)
+  apply() {
+    const me = this.canSim() ? this.me() : null;
+    if (!me) return;
+    const f = this.flags;
+    me.godMode = f.god; me.reviveMode = f.revive;
+    me.noLevelUp = f.lv === 'off'; me.lvHpOnly = f.lv === 'hp';
+    if (this.base && (this.base.me !== me || this.base.w !== ENGINE.world)) this.base = null; // 새 판 → 측정 새로
+  },
 
   init() {
     const btn = document.createElement('button');
@@ -38,17 +49,17 @@ const DEVPANEL = {
     this.el.innerHTML = `
       <div class="dv-h">🧪 테스트 패널 <small>(솔로·방장만)</small><button data-a="close">✕</button></div>
       <div class="dv-s">
-        <label><input type="checkbox" data-a="god" ${this.me()?.godMode ? 'checked' : ''}> 무적</label>
-        <label><input type="checkbox" data-a="revive" ${this.me()?.reviveMode ? 'checked' : ''}> 죽으면 풀피 <b data-live="deaths">(사망 ${this.me()?.deaths || 0})</b></label><button data-a="d0">사망 0</button>
+        <label><input type="checkbox" data-a="god" ${this.flags.god ? 'checked' : ''}> 무적</label>
+        <label><input type="checkbox" data-a="revive" ${this.flags.revive ? 'checked' : ''}> 죽으면 풀피 <b data-live="deaths">(사망 ${this.me()?.deaths || 0})</b></label><button data-a="d0">사망 0</button>
       </div>
       <div class="dv-s">레벨업:
-        <label><input type="radio" name="dvlv" data-a="lvmode" value="normal" ${!this.me()?.noLevelUp && !this.me()?.lvHpOnly ? 'checked' : ''}> 정상</label>
-        <label><input type="radio" name="dvlv" data-a="lvmode" value="hp" ${this.me()?.lvHpOnly ? 'checked' : ''}> 체력만 (선택창 X)</label>
-        <label><input type="radio" name="dvlv" data-a="lvmode" value="off" ${this.me()?.noLevelUp ? 'checked' : ''}> 막기</label>
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="normal" ${this.flags.lv === 'normal' ? 'checked' : ''}> 정상</label>
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="hp" ${this.flags.lv === 'hp' ? 'checked' : ''}> 체력만 (선택창 X)</label>
+        <label><input type="radio" name="dvlv" data-a="lvmode" value="off" ${this.flags.lv === 'off' ? 'checked' : ''}> 막기</label>
         <button data-a="lv" data-n="1">레벨 +1</button><button data-a="lv" data-n="5">+5</button>
         <button data-a="heal">풀피</button><button data-a="kill">적 전멸</button>
       </div>
-      <div class="dv-t">📈 실시간 (최근 3초, 초당)</div>
+      <div class="dv-t">📈 측정 (시작부터 평균, 초당) <button data-a="mreset">측정 다시</button></div>
       <div class="dv-live" data-live="stats">-</div>
       <div class="dv-t">🎛️ 기술별 조정 (고르고 바꾸기 · 1 = 원래)</div>
       <div class="dv-s">
@@ -74,6 +85,9 @@ const DEVPANEL = {
       <div class="dv-s">${Object.entries(U).map(([id, u]) => `<span class="dv-chip"><button data-a="ult" data-id="${id}">${u.icon} ${u.name}</button><button data-a="ultnow" data-id="${id}">▶</button></span>`).join('')}</div>
       <div class="dv-t">황카 결과 고르기 (룰렛까지 그대로)</div>
       <div class="dv-s">${g.map((k) => `<button data-a="gold" data-k="${k}">${gName[k] || k}</button>`).join('')}</div>
+      <div class="dv-t">난이도 · 스테이지 고정</div>
+      <div class="dv-s">${Object.entries(CONFIG.DIFFICULTY).map(([k, d]) => `<label><input type="radio" name="dvdf" data-a="diff" value="${k}" ${ENGINE.difficulty === k ? 'checked' : ''}> ${d.short || k}</label>`).join('')}</div>
+      <div class="dv-s"><label><input type="checkbox" data-a="lock" ${this.flags.lock ? 'checked' : ''}> 🔒 스테이지 고정 (다 잡으면 같은 스테이지 다시 나옴)</label></div>
       <div class="dv-t">스테이지 · 속도</div>
       <div class="dv-s">
         <input type="number" min="1" max="999" value="${Math.max(1, ENGINE.stage || 1)}" data-f="stage" style="width:70px"><button data-a="stage">이동</button>
@@ -100,28 +114,29 @@ const DEVPANEL = {
     this.refreshLive();
   },
 
-  // 초당 받는 딜·회복·흡수·주는 딜 (게임 시간 기준 최근 3초)
+  // 측정 시작(판 시작 또는 '측정 다시')부터 평균 — 게임 시간 기준
   sample() {
     const me = this.me(), w = ENGINE.world;
     if (!me || !w) return null;
-    const s = { t: w.time, taken: me.dmgTaken || 0, abs: me.dmgAbsorbed || 0, dealt: me.dmgDealt || 0, hp: me.hp, by: { ...(me.dmgBy || {}) } };
-    this.hist = (this.hist || []).filter((h) => h.t <= s.t && s.t - h.t <= 3.2);
-    this.hist.push(s);
-    return s;
+    return { t: w.time, taken: me.dmgTaken || 0, abs: me.dmgAbsorbed || 0, dealt: me.dmgDealt || 0, hp: me.hp, by: { ...(me.dmgBy || {}) }, me, w };
   },
 
   statsHtml() {
-    const s = this.sample(), h = this.hist && this.hist[0];
-    if (!s || !h || s.t - h.t < 0.4) return '게임 중에 보여요';
-    const dt = s.t - h.t, f = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 1 : 0));
+    const s = this.sample();
+    if (!s) return '게임 중에 보여요';
+    if (!this.base || this.base.me !== s.me || this.base.w !== s.w || s.t < this.base.t) this.base = s;
+    const h = this.base, dt = s.t - h.t;
+    if (dt < 0.5) return '측정 중…';
+    const f = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 1 : 0));
     const taken = (s.taken - h.taken) / dt, abs = (s.abs - h.abs) / dt, dealt = (s.dealt - h.dealt) / dt;
     const heal = Math.max(0, (s.hp - h.hp + (s.taken - h.taken)) / dt);
-    const me = this.me();
-    const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const me = s.me;
+    const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const name = (k) => k.startsWith('c:') ? (CONFIG.COMBOS.find((c) => c.id === k.slice(2))?.name || k) : k.startsWith('u:') ? (CONFIG.ULTIMATES[k.slice(2)]?.name || k) : (CONFIG.MAGICS[k]?.name || k);
-    return `<div>❤️ HP ${Math.ceil(me.hp)}/${Math.ceil(me.maxHp)} · 🩸 받는 딜 <b>${f(taken)}</b> · 💚 회복 <b>${f(heal)}</b> · 🫧 흡수 <b>${f(abs)}</b></div>
-      <div>⚔️ 주는 딜 <b>${f(dealt)}</b>/초</div>
-      ${top.map(([k, v]) => `<div class="dv-bar"><span>${name(k)}</span><i style="width:${Math.min(100, (v / Math.max(1, top[0][1])) * 100)}%"></i><b>${f(v)}</b></div>`).join('')}`;
+    const m = Math.floor(dt / 60), sec = Math.floor(dt % 60);
+    return `<div style="font-size:1.25em">⚔️ 총 DPS <b>${f(dealt)}</b> <small>(${m ? m + '분 ' : ''}${sec}초 · 총 ${f(s.dealt - h.dealt)})</small></div>
+      <div>❤️ HP ${Math.ceil(me.hp)}/${Math.ceil(me.maxHp)} · 🩸 받는 딜 <b>${f(taken)}</b> · 💚 회복 <b>${f(heal)}</b> · 🫧 흡수 <b>${f(abs)}</b></div>
+      ${top.map(([k, v]) => `<div class="dv-bar"><span>${name(k)}</span><i style="width:${Math.min(100, (v / Math.max(1, top[0][1])) * 100)}%"></i><b>${f(v)} · ${Math.round((v / Math.max(0.01, dealt)) * 100)}%</b></div>`).join('')}`;
   },
 
   tunesHtml() {
@@ -138,6 +153,19 @@ const DEVPANEL = {
     set('deaths', `(사망 ${me?.deaths || 0})`);
     for (const id of Object.keys(CONFIG.MAGICS)) set('mg-' + id, me?.magics?.[id] || 0);
     for (const id of Object.keys(CONFIG.STATS)) set('st-' + id, me?.statCounts?.[id] ? `(${me.statCounts[id]})` : '');
+  },
+
+  // 스테이지 n 을 바로 다시 깔기 (적 정리 후 스폰)
+  goStage(n, w) {
+    const keep = this.flags.lock; this.flags.lock = false; // 고정이어도 이동은 되게
+    if (ENGINE.mode === 'solo') {
+      ENGINE.soloPendingLevels = 0; ENGINE.soloStageCleared = false;
+      ENGINE.stage = n - 1; ENGINE.nextSoloStage();
+    } else {
+      w.chars = w.chars.filter((c) => c.team === 1);
+      ENGINE.beginPartyStage(n);
+    }
+    this.flags.lock = keep;
   },
 
   msg(t) { const e = this.el.querySelector('[data-live="msg"]'); if (e) e.textContent = t; },
@@ -198,13 +226,15 @@ const DEVPANEL = {
       const cur = this.getPath(path);
       return this.msg(`${path} = ${cur === undefined ? '(없음)' : JSON.stringify(cur)}`);
     }
-    if (!this.canSim() || !me || !w) return this.msg('게임 중(솔로 또는 온라인 방장)에만 돼요');
-    if (a === 'god') { me.godMode = b.checked; return; }
+    if (a === 'mreset') { this.base = null; return this.refreshLive(); }
+    if (a === 'god') { this.flags.god = b.checked; this.apply(); return; }
+    if (a === 'lock') { this.flags.lock = b.checked; return this.msg(b.checked ? '🔒 고정 — 다 잡으면 같은 스테이지가 다시 나와요 (엔딩도 안 남)' : '고정 풀림 — 다음부터 정상 진행'); }
     if (a === 'lvmode') {
-      me.noLevelUp = b.value === 'off'; me.lvHpOnly = b.value === 'hp';
+      this.flags.lv = b.value; this.apply();
       return this.msg({ normal: '레벨업 정상', hp: '레벨업은 체력만 (선택창 없음)', off: '레벨업 막음 (경험치 안 받음, 패널 레벨 +1 은 됨)' }[b.value]);
     }
-    if (a === 'revive') { me.reviveMode = b.checked; return this.msg(b.checked ? '죽으면 풀피로 다시 — 사망 횟수만 셈' : '죽으면 진짜 죽음'); }
+    if (a === 'revive') { this.flags.revive = b.checked; this.apply(); return this.msg(b.checked ? '죽으면 풀피로 다시 — 사망 횟수만 셈' : '죽으면 진짜 죽음'); }
+    if (!this.canSim() || !me || !w) return this.msg('게임 중(솔로 또는 온라인 방장)에만 돼요');
     if (a === 'd0') { me.deaths = 0; return this.refreshLive(); }
     if (a === 'lv') { const keep = me.noLevelUp; me.noLevelUp = false; for (let i = 0; i < Number(b.dataset.n); i++) ENGINE.grantXp(me, me.nextXp - me.xp + 1, w); me.noLevelUp = keep; return; }
     if (a === 'heal') { me.hp = me.maxHp; return; }
@@ -237,14 +267,21 @@ const DEVPANEL = {
     }
     if (a === 'stage') {
       const n = Math.max(1, Math.min(999, Math.floor(Number(this.val('stage')) || 1)));
-      if (ENGINE.mode === 'solo') {
-        ENGINE.soloPendingLevels = 0; ENGINE.soloStageCleared = false;
-        ENGINE.stage = n - 1; ENGINE.nextSoloStage();
-      } else {
-        w.chars = w.chars.filter((c) => c.team === 1);
-        ENGINE.beginPartyStage(n);
-      }
+      this.goStage(n, w);
       return this.msg(`STAGE ${n}`);
+    }
+    if (a === 'diff') {
+      const k = b.value;
+      if (!CONFIG.DIFFICULTY[k]) return;
+      ENGINE.difficulty = k;
+      if (ENGINE.mode === 'online') NET.broadcast?.({ type: 'difficulty', difficulty: k });
+      const D = CONFIG.DIFFICULTY[k];
+      const ehp = this.el.querySelector('[data-f="ehp"]'), eatk = this.el.querySelector('[data-f="eatk"]');
+      if (ehp) ehp.value = D.enemyHp; if (eatk) eatk.value = D.enemyAtk;
+      const badge = document.querySelector('#hud-mode-badge');
+      if (badge && ENGINE.mode === 'solo') badge.textContent = `SOLO · ${D.label}`;
+      this.goStage(Math.max(1, ENGINE.stage || 1), w); // 지금 스테이지를 새 난이도로 다시
+      return this.msg(`난이도 → ${D.label} · STAGE ${ENGINE.stage} 다시`);
     }
     if (a === 'estr') {
       const D = CONFIG.DIFFICULTY[ENGINE.difficulty];

@@ -217,7 +217,8 @@ Object.assign(ENGINE, {
     if (this.soloNextStageTimer > 0) return; // 이미 넘어가는 중
     const D = CONFIG.DIFFICULTY[this.difficulty] || {};
     const finalHell = D.maxStage && this.stage >= D.maxStage;  // 🖤 광기 999 돌파 → '내가 졌다' (11/30o)
-    if ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 엔딩
+    const locked = CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined' && DEVPANEL.flags.lock; // 🧪 스테이지 고정: 엔딩 없이 계속
+    if (!locked && (D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 엔딩
       this.paused = true;
       this.runEnded = true;
       const me = this.getLocalChar();
@@ -304,7 +305,7 @@ Object.assign(ENGINE, {
     if (this.soloPendingLevels > 0) { this.openNextSoloChoice(); return; } // 안전장치: 선택 먼저
     this.soloStageCleared = false;
     this.soloNextStageTimer = 0;
-    this.stage++;
+    if (!(CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined' && DEVPANEL.flags.lock)) this.stage++; // 🧪 고정이면 같은 스테이지 다시
     this.soloRerolls++;
     player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.35);
     this.world.chars = this.world.chars.filter((c) => c.alive || c.isLocal); // 죽은 적 정리
