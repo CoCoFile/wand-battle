@@ -135,7 +135,7 @@ const DEVPANEL = {
     const heal = Math.max(0, (s.hp - h.hp + (s.taken - h.taken)) / dt);
     const me = s.me;
     const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, this.showAll ? 999 : 10);   // '전부 보기' 누르면 전부
-    const name = (k) => k.startsWith('c:') ? (CONFIG.COMBOS.find((c) => c.id === k.slice(2))?.name || k) : k.startsWith('u:') ? (CONFIG.ULTIMATES[k.slice(2)]?.name || k) : (CONFIG.MAGICS[k]?.name || k);
+    const name = (k) => k === 'x:shred' ? '🧊 빙결 피해증가 몫' : k.startsWith('c:') ? (CONFIG.COMBOS.find((c) => c.id === k.slice(2))?.name || k) : k.startsWith('u:') ? (CONFIG.ULTIMATES[k.slice(2)]?.name || k) : (CONFIG.MAGICS[k]?.name || k);
     const m = Math.floor(dt / 60), sec = Math.floor(dt % 60);
     return `<div style="font-size:1.25em">⚔️ 총 DPS <b>${f(dealt)}</b> <small>(${m ? m + '분 ' : ''}${sec}초 · 총 ${f(s.dealt - h.dealt)})</small></div>
       <div>❤️ HP ${Math.ceil(me.hp)}/${Math.ceil(me.maxHp)} · 🩸 받는 딜 <b>${f(taken)}</b> · 💚 회복 <b>${f(heal)}</b> · 🫧 흡수 <b>${f(abs)}</b></div>

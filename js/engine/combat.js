@@ -96,7 +96,9 @@ Object.assign(ENGINE, {
       attacker.dmgDealt = (attacker.dmgDealt || 0) + got; // 📊 딜량표
       const src = this.dmgSrc || '?';                     // 📊 기술별 딜 (11/30w, 밸런스 수집용)
       if (!attacker.dmgBy) attacker.dmgBy = {};
-      attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got;
+      const amp = shred > 0 && !ignoreArmor ? got * shred / (1 + shred) : 0;   // 📊 11/30z9: 빙결 '받는 피해 증가'로 늘어난 몫은 따로 (x:shred)
+      attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got - amp;
+      if (amp > 0) attacker.dmgBy['x:shred'] = (attacker.dmgBy['x:shred'] || 0) + amp;
     }
     target.hp -= finalDmg;
     target.dmgTaken = (target.dmgTaken || 0) + finalDmg;   // 🧪 받은 피해 누적 (테스트 패널 초당 표시)
