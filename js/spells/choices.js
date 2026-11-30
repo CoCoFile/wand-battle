@@ -26,22 +26,23 @@ Object.assign(SPELLS, {
     for (const id of Object.keys(CONFIG.MAGICS)) {
       const cur = c.magics[id] || 0;
       const info = CONFIG.MAGICS[id];
-      const isEpic = cur > 0 && Math.random() < 0.22;
+      const isEpic = Math.random() < (CONFIG.EPIC_CHANCE ?? 0.22);   // 11/30z4: 새 마법도 대성공 가능 (Lv.0→2)
       const gain = isEpic ? 2 : 1;
       const nextLv = cur + gain;
       pool.push({
         type: 'magic', id, isEpic, gain,
         name: info.name, icon: info.icon, color: isEpic ? '#7e22ce' : info.color, bg: isEpic ? '#f3e8ff' : info.bg,
-        badge: cur === 0 ? '신규' : isEpic ? `대성공! Lv.${cur}→${nextLv}` : `Lv.${cur}→${nextLv}`,
+        badge: isEpic ? `대성공! Lv.${cur}→${nextLv}` : cur === 0 ? '신규' : `Lv.${cur}→${nextLv}`,
         desc: cur === 0 ? info.desc : info.up
       });
     }
     for (const id of Object.keys(CONFIG.STATS)) {
       const st = CONFIG.STATS[id];
+      const isEpic = Math.random() < (CONFIG.EPIC_CHANCE ?? 0.22);   // 11/30z4: 스탯도 대성공 +2
       pool.push({
-        type: 'stat', id, isEpic: false, gain: 1,
-        name: st.name, icon: st.icon, color: st.color, bg: st.bg,
-        badge: '스탯',
+        type: 'stat', id, isEpic, gain: isEpic ? 2 : 1,
+        name: st.name, icon: st.icon, color: isEpic ? '#7e22ce' : st.color, bg: isEpic ? '#f3e8ff' : st.bg,
+        badge: isEpic ? '대성공! 스탯 +2' : '스탯',
         desc: st.desc   // 수치는 안 보여줌 (11/27)
       });
     }
@@ -74,8 +75,9 @@ Object.assign(SPELLS, {
       this.comboCheck(c, world);   // 🔗 조합 켜짐/단계업 알림
     } else if (choice.type === 'stat') {
       if (!c.statCounts) c.statCounts = {};
-      c.statCounts[choice.id] = (c.statCounts[choice.id] || 0) + 1;
-      if (choice.id === 'regen') c.regen = (c.regen || 0) + CONFIG.STAT_VALUES.regen;
+      const gain = choice.gain || 1;   // 대성공 = +2
+      c.statCounts[choice.id] = (c.statCounts[choice.id] || 0) + gain;
+      if (choice.id === 'regen') c.regen = (c.regen || 0) + CONFIG.STAT_VALUES.regen * gain;
       this.recalcStats(c);
     } else if (choice.type === 'golden') {
       this.resolveGoldenCard(c, world);
