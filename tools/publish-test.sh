@@ -4,7 +4,7 @@
 set -e
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 MAIN=${MAIN_DIR:-/home/claude/wb-main}
-[ -d "$MAIN/.git" ] || git -C "$SRC" worktree add "$MAIN" main
+[ -e "$MAIN/.git" ] || git -C "$SRC" worktree add "$MAIN" main
 cd "$MAIN" && git pull -q --rebase origin main || true
 rm -rf "$MAIN/test" && mkdir -p "$MAIN/test"
 cp -r "$SRC/css" "$SRC/js" "$MAIN/test/"

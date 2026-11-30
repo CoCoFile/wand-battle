@@ -3,7 +3,7 @@
 set -e
 SRC=$(cd "$(dirname "$0")/.." && pwd)
 MAIN=${MAIN_DIR:-/home/claude/wb-main}
-[ -d "$MAIN/.git" ] || git -C "$SRC" worktree add "$MAIN" main
+[ -e "$MAIN/.git" ] || git -C "$SRC" worktree add "$MAIN" main
 cd "$MAIN" && git pull -q --rebase origin main || true
 rm -rf "$MAIN/css" "$MAIN/js" && cp -r "$SRC/css" "$SRC/js" "$SRC/index.html" "$MAIN/"
 cd "$MAIN" && git add -A css js index.html && (git diff --cached --quiet || git commit -qm "🚀 live: $(grep -o "GAME_VERSION: '[^']*'" "$SRC/js/config.js" | cut -d"'" -f2)") && git push -q origin main
