@@ -117,12 +117,10 @@ Object.assign(SPELLS, {
       const d = this.baseDmg(c, 'scatter') * this.K2('splitboom').ring;
       this.ring(c, w, 10, (a) => this.shootThorn(c, w, c.x, c.y, a, d));
     }
-    const tc = this.comboTier(c, 'catchshield');       // 🪃🫧 회수 방패: 보호막 조금 회복
-    if (tc > 0 && (c.magics?.barrier || 0) > 0) {
-      const cfg = this.barrierCfg(c);
-      const add = cfg.max * [0, 0.06, 0.09, 0.12, 0.12][tc];
-      if (c.barrier > 0) c.barrier = Math.min(cfg.max, c.barrier + add);
-      else if (c.barrierCd > 0) c.barrierCd = Math.max(0, c.barrierCd - 0.5);
+    const tc = this.comboTier(c, 'catchshield');       // 🪃🫧 회수 방패: 받을 때 방패 파동 (11/30t7: 보호막 회복 뺌)
+    if (tc > 0 && this.cdReady(c, 'csCatch', w, 0.6)) {
+      const r = [0, 80, 100, 120, 120][tc] * ar;
+      this.comboBlast(c, w, c.x, c.y, r, this.baseDmg(c, 'boomerang') * this.K2('catchshield').wave[tc - 1], '#8b5cf6');
     }
   },
 
@@ -406,8 +404,7 @@ Object.assign(SPELLS, {
         for (let k = 0; k < 3; k++) this.comboLater(w, 0.25 * k, () => this.ring(c, w, 16, (a) => this.shootThorn(c, w, c.x, c.y, a, B('scatter') * 0.5)));
         break;
       }
-      case 'catchshield': { // 방패 원반: 보호막 꽉 + 부메랑 8개
-        if ((c.magics?.barrier || 0) > 0) { c.barrier = this.barrierCfg(c).max; c.barrierCd = 0; }
+      case 'catchshield': { // 방패 원반: 부메랑 8개 (11/30t7: 보호막 채우기 뺌)
         this.ring(c, w, 8, (a) => this.shootBoomerang(c, w, a, B('boomerang')));
         break;
       }
@@ -459,10 +456,7 @@ Object.assign(SPELLS, {
     if (CONFIG.COMBO2[cb.id]) {
       if (!this.enemiesOf(c, w).length) return;
       w.shake = Math.max(w.shake || 0, 0.35);
-      if (!c.isBot) {
-        if (c.isLocal) UI.showDramatic(cb.awaken, cb.color, cb.name);
-        else if (NET.active && NET.isHost) NET.sendToPeer(c.id, { type: 'dramatic', text: cb.awaken, color: cb.color, sub: cb.name });
-      }
+      if (!c.isBot) this.skillBanner(c, 'awaken:' + cb.id, cb.awaken, cb.color, cb.name);
       this.awaken2(c, cb, w);
       return;
     }

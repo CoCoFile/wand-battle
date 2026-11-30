@@ -18,6 +18,8 @@ const RANKING = {
 
   // 솔로 한 판 결과 제출 (로그인 상태에서만)
   submit({ difficulty, stage, lv, cleared }) {
+    difficulty = CONFIG.DIFFICULTY[difficulty]?.base || difficulty;   // ♾️ 무한모드 기록은 만용으로
+    if (CONFIG.TEST_BUILD) return;                 // 🧪 테스트 서버 기록은 랭킹에 안 올림
     if (!this.enabled() || !ACCOUNT.loggedIn()) return;
     const q = this._load();
     q.push({

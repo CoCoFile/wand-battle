@@ -53,7 +53,11 @@ Object.assign(SPELLS, {
     const around = (p, spread) => [clamp(p.x + rand(-spread, spread), 40, W - 40), clamp(p.y + rand(-spread, spread), 40, H - 40)];
     const farLine = (x, y, ang, len = 1500) => ({ x1: x, y1: y, x2: x + Math.cos(ang) * len, y2: y + Math.sin(ang) * len });
 
-    if (!quiet) UI.broadcastBossUlt(c.name, def);
+    if (!quiet) { // 📢 11/30t10: 보스 기술도 판마다 처음 한 번만 크게, 그 뒤로는 아래 작은 띠
+      if (!w.bossUltShown) w.bossUltShown = {};
+      if (!w.bossUltShown[def.id]) { w.bossUltShown[def.id] = true; UI.broadcastBossUlt(c.name, def); }
+      else UI.broadcastUltMini(`${def.icon || '💀'} ${def.name}`, '#ef4444', `💀 ${String(c.name || '').replace(/^👑\s*/, '')}`, true);
+    }
     SFX.play('boom');
 
     switch (def.id) {

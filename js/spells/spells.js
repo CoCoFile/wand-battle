@@ -47,7 +47,12 @@ const SPELLS = {
     const skillUid = ++world.uidSeq;
     const spreadStep = (count, baseStep, maxTotal) =>
       count <= 1 ? 0 : Math.min(baseStep, maxTotal / (count - 1));
+    const tSize = ENGINE.tuneOf(mid, 'size', c), tSpd = ENGINE.tuneOf(mid, 'speed', c); // 🧪 크기·속도 조정
+    const areaKeep = c.areaMult, nProj = world.projs.length;
+    if (tSize !== 1) c.areaMult = (c.areaMult || 1) * tSize;
     caster(c, lvEff, world, { wandLen, ox, oy, shots, over, skillUid, spreadStep });
+    c.areaMult = areaKeep;
+    if (tSpd !== 1) for (let i = nProj; i < world.projs.length; i++) { world.projs[i].vx *= tSpd; world.projs[i].vy *= tSpd; }
     // 👥 분신술: 분신마다 그 자리에서 같은 마법을 피해 50%로 한 번 더 (11/27z3)
     if (!c._inClone && world.clones && world.clones.length) {
       const mine = world.clones.filter((k) => k.ownerId === c.id);

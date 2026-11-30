@@ -39,6 +39,7 @@ Object.assign(SPELLS, {
     if (!(c.barrier > 0)) return dmg;
     const used = Math.min(c.barrier, dmg);
     c.barrier -= used;
+    c.dmgAbsorbed = (c.dmgAbsorbed || 0) + used;               // 🧪 흡수 누적
     SPELLS.onBarrierAbsorb(c, attacker, world);             // 🔗 가시 갑옷 3단계
     if (c.barrier <= 0.5) this.breakBarrier(c, world);
     return dmg - used;

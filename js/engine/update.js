@@ -179,7 +179,7 @@ Object.assign(ENGINE, {
         if (lv <= 0 || mid === 'blades' || mid === 'barrier') continue; // 칼날·보호막은 상시 유지형
         c.cooldowns[mid] = (c.cooldowns[mid] ?? 0.2) - cdDt;
         if (c.cooldowns[mid] <= 0) {
-          c.cooldowns[mid] = SPELLS.baseCooldown(mid, lv) * c.cdrMult;
+          c.cooldowns[mid] = SPELLS.baseCooldown(mid, lv) * c.cdrMult * ENGINE.tuneOf(mid, 'cd', c); // 🧪 쿨 조정
           SPELLS.cast(c, mid, lv, w);
         }
       }

@@ -55,6 +55,15 @@ Object.assign(SPELLS, {
     return CONFIG.COMBOS.map((cb) => ({ cb, tier: this.comboTier(c, cb.id) })).filter((x) => x.tier > 0);
   },
 
+  // 📢 기술 이름 알림 (11/30t8): 같은 기술은 처음 한 번만 화면 가운데 크게, 그 뒤로는 화면 아래 작게
+  skillBanner(c, key, text, color, sub = '') {
+    if (!c.bannerShown) c.bannerShown = {};
+    const first = !c.bannerShown[key];
+    c.bannerShown[key] = true;
+    if (c.isLocal) { if (first) UI.showDramatic(text, color, sub); else UI.showUltMini(text, color, sub); }
+    else if (NET.active && NET.isHost) NET.sendToPeer(c.id, first ? { type: 'dramatic', text, color, sub } : { type: 'ultMini', text, color, who: sub });
+  },
+
   // 카드 고른 뒤: 새로 켜지거나 단계가 오른 조합 알림
   comboCheck(c, world) {
     if (!c.comboTiers) c.comboTiers = {};
@@ -367,10 +376,7 @@ Object.assign(SPELLS, {
     const foes = this.enemiesOf(c, w);
     if (!foes.length) return;
     w.shake = Math.max(w.shake || 0, 0.35);
-    if (!c.isBot) {
-      if (c.isLocal) UI.showDramatic(cb.awaken, cb.color, cb.name);
-      else if (NET.active && NET.isHost) NET.sendToPeer(c.id, { type: 'dramatic', text: cb.awaken, color: cb.color, sub: cb.name });
-    }
+    if (!c.isBot) this.skillBanner(c, 'awaken:' + cb.id, cb.awaken, cb.color, cb.name);
     const pick = () => foes[randInt(0, foes.length - 1)];
     const ar = c.areaMult || 1;
     switch (cb.id) {

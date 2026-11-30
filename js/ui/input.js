@@ -182,7 +182,7 @@ Object.assign(UI, {
               UI.renderOnlineChoiceSlot();
             }
           } else if (NET.hostConn && NET.hostConn.open) {
-            if (NET.clientChoiceQueue.length > 0 && NET.clientChoiceQueue[0].choices?.[idx]) {
+            if (NET.clientChoiceQueue.length > 0 && !NET.clientChoiceQueue[0].bonusGolden && NET.clientChoiceQueue[0].choices?.[idx]) {
               e.preventDefault();
               NET.hostConn.send({ type: 'pick', idx });
             }
@@ -272,5 +272,7 @@ Object.assign(UI, {
 
     $('#btn-on-exit').addEventListener('click', () => NET.leaveRoom());
     $('#btn-on-rematch').addEventListener('click', () => NET.returnToLobby());
+    $('#btn-ending-endless').addEventListener('click', () => ENGINE.enterEndless());   // ♾️
+    $('#btn-on-endless').addEventListener('click', () => ENGINE.enterEndless());
   }
 });

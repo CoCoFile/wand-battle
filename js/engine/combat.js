@@ -4,6 +4,7 @@ Object.assign(ENGINE, {
   grantXp(c, amount, world) {
     if (!c || !c.alive || c.isSmallMob) return;
     if (this.isStageMode() && c.team !== 1) return; // 솔로·파티의 적은 레벨업(=풀회복) 안 함
+    if (c.noLevelUp) return;                        // 🧪 테스트 패널: 레벨업 막기 (경험치 안 받음)
     c.xp += amount * (c.xpMult || 1); // xpMult: 고대 마도서 유물
     while (c.xp >= c.nextXp) {
       c.xp -= c.nextXp;
@@ -17,6 +18,7 @@ Object.assign(ENGINE, {
         world.rings.push({ x: c.x, y: c.y, r: c.r, maxR: c.r + 52, life: 0.38, maxLife: 0.38, color: '#f59e0b' });
         world.texts.push({ x: c.x, y: c.y - c.r - 18, text: 'LEVEL UP', color: '#d97706', life: 1.0 });
       }
+      if (c.lvHpOnly) continue;                     // 🧪 테스트 패널: 레벨업은 체력만 (선택창 없음)
 
       if (this.mode === 'solo' && c.isLocal) {
         this.soloPendingLevels++;
@@ -63,8 +65,21 @@ Object.assign(ENGINE, {
     $('#modal-solo-over').classList.remove('hidden');
   },
 
+  // 🧪 조정값을 받는 쪽: 내 캐릭터와 같은 팀 (대전이면 나만)
+  isTuned(c) {
+    const me = this.getLocalChar();
+    return !!c && (c === me || (me && c.team === me.team && this.isStageMode()));
+  },
+  tuneOf(src, k, c) {
+    const t = CONFIG.TUNE[src];
+    return t && t[k] != null && this.isTuned(c) ? t[k] : 1;
+  },
+
   damageChar(target, rawDmg, attacker, world, ignoreArmor = false) {
     if (!target || !target.alive) return;
+    if (target.godMode) return;                         // 🧪 테스트 패널 무적
+    const tune = CONFIG.TUNE[this.dmgSrc];                // 🧪 기술별 피해 조정 (내 편만)
+    if (tune && tune.dmg != null && attacker && this.isTuned(attacker)) rawDmg *= tune.dmg;
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
@@ -82,6 +97,7 @@ Object.assign(ENGINE, {
       attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got;
     }
     target.hp -= finalDmg;
+    target.dmgTaken = (target.dmgTaken || 0) + finalDmg;   // 🧪 받은 피해 누적 (테스트 패널 초당 표시)
     target.hurtTimer = 0.14;
 
     if (world && !ignoreArmor) {
@@ -94,6 +110,12 @@ Object.assign(ENGINE, {
       });
     }
 
+    if (target.hp <= 0 && target.reviveMode) {      // 🧪 테스트 패널: 죽으면 풀피로 다시 (사망 횟수만 셈)
+      target.deaths = (target.deaths || 0) + 1;
+      target.hp = target.maxHp;
+      if (world) world.texts.push({ x: target.x, y: target.y - target.r - 26, text: `💀×${target.deaths}`, color: '#dc2626', life: 1.4 });
+      return;
+    }
     if (target.hp <= 0) {
       target.hp = 0;
       target.alive = false;

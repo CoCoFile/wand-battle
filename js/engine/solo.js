@@ -210,6 +210,42 @@ Object.assign(ENGINE, {
     this.showSoloStageClearIfReady();
   },
 
+  // ♾️ 만용 30단계 엔딩에서 '무한모드 진입' (11/30t13): 난이도를 inf 로 바꾸고 31단계로 이어감
+  enterEndless() {
+    const D = CONFIG.DIFFICULTY[this.difficulty] || {};
+    if (!D.endless || !CONFIG.DIFFICULTY[D.endless]) return;
+    this.difficulty = D.endless;
+    const E = CONFIG.DIFFICULTY[this.difficulty];
+    if (this.mode === 'solo') {
+      $('#modal-solo-ending').classList.add('hidden');
+      this.runEnded = false; this.paused = false;
+      $('#hud-mode-badge').textContent = `SOLO · ${E.label}`;
+      this.soloNextStageTimer = Math.max(0.001, CONFIG.SOLO_NEXT_DELAY);
+      UI.showDramatic('♾️ 무한모드', '#0f172a', `${E.maxStage}단계까지 · 클리어하면 심장 ${E.finalFrags}개`, 'ult');
+    } else if (this.isParty() && NET.isHost && this.world) {
+      NET.broadcast({ type: 'endless', difficulty: this.difficulty });
+      this.onEndlessJoined();
+      this.world.nextStage = this.stage + 1;
+      this.world.nextStageTimer = CONFIG.PARTY.clearDelay;
+      UI.broadcastDramatic('♾️ 무한모드', '#0f172a', `${E.maxStage}단계까지 다 같이`, 'ult');
+    }
+  },
+
+  // 파티: 결과창 닫고 다시 진행 상태로 (방장·참가자 공통)
+  onEndlessJoined() {
+    $('#modal-on-over').classList.add('hidden');
+    this.runEnded = false;
+    this.recordSubmitted = false;   // 무한모드 끝나면 기록 다시 저장
+    this.recordIsNew = false;
+  },
+
+  // 이 스테이지 클리어하면 심장 조각? (끝없는 난이도: 광기 = 30부터 fragEvery 마다, 무한 = fragAt 목록만)
+  fragStage(D, stage) {
+    if (D.ending || stage < CONFIG.ENDING_STAGE) return false;
+    if (D.fragAt) return D.fragAt.includes(stage);
+    return (stage - CONFIG.ENDING_STAGE) % (D.fragEvery || 10) === 0;
+  },
+
   // 스테이지 클리어 창: 레벨업 선택이 남아 있으면 미뤘다가, 선택이 다 끝나면 띄움
   showSoloStageClearIfReady() {
     if (!this.soloStageCleared) return;
@@ -217,7 +253,8 @@ Object.assign(ENGINE, {
     if (this.soloNextStageTimer > 0) return; // 이미 넘어가는 중
     const D = CONFIG.DIFFICULTY[this.difficulty] || {};
     const finalHell = D.maxStage && this.stage >= D.maxStage;  // 🖤 광기 999 돌파 → '내가 졌다' (11/30o)
-    if ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell) { // 🎉 엔딩
+    const locked = CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined' && DEVPANEL.flags.lock; // 🧪 스테이지 고정: 엔딩 없이 계속
+    if (!locked && ((D.ending && this.stage >= CONFIG.ENDING_STAGE) || finalHell)) { // 🎉 엔딩
       this.paused = true;
       this.runEnded = true;
       const me = this.getLocalChar();
@@ -225,13 +262,15 @@ Object.assign(ENGINE, {
       const r = PROFILE.submit(PROFILE.currentId(), 'solo', this.difficulty, endStage, me.lv);
       TELEMETRY.record(me, { mode: 'solo', cleared: true });
       RANKING.submit({ difficulty: this.difficulty, stage: endStage, lv: me.lv, cleared: true });
-      const frag = ACCOUNT.addFragment(this.difficulty); // 💛 심장 조각
+      const nFrag = finalHell ? (D.finalFrags || 1) : 1;   // ♾️ 무한 999 = 만용 심장 3개
+      const frag = ACCOUNT.addFragment(this.difficulty, nFrag); // 💛 심장 조각
       $('#solo-ending-title').textContent = finalHell ? D.finalText : (D.winText || '대마왕 심규형 토벌!');
       $('#solo-ending-desc').textContent = finalHell
         ? `${D.label} · STAGE ${D.maxStage} 돌파 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`
         : `${D.label} · 대마왕 심규형 토벌 · Lv.${me.lv}${r.isNew ? '  🏆 신기록!' : ''}`;
       UI.renderBuildSummary($('#solo-ending-build'), me);
-      $('#solo-ending-reward').textContent = frag ? `+1 ${frag.icon} ${frag.name}` : (ACCOUNT.enabled() ? '로그인하면 심장 조각을 모아 유물을 뽑을 수 있어요' : '');
+      $('#solo-ending-reward').textContent = frag ? `+${nFrag} ${frag.icon} ${frag.name}` : (ACCOUNT.enabled() ? '로그인하면 심장 조각을 모아 유물을 뽑을 수 있어요' : '');
+      $('#btn-ending-endless').classList.toggle('hidden', !(D.endless && !finalHell));   // ♾️ 만용 30 엔딩 → 무한모드 선택
       $('#modal-solo-ending').classList.remove('hidden');
       SFX.play('golden');
       return;
@@ -239,7 +278,7 @@ Object.assign(ENGINE, {
     if (!D.ending && this.stage === CONFIG.ENDING_STAGE && D.winText) {
       UI.showDramatic(D.winText, '#dc2626', `${CONFIG.ENDING_STAGE}스테이지 돌파`); // 광기: 배너만, 계속 진행
     }
-    if (!D.ending && this.stage >= CONFIG.ENDING_STAGE && (this.stage - CONFIG.ENDING_STAGE) % (D.fragEvery || 10) === 0) { // 🖤 30단계마다 (11/30p)
+    if (this.fragStage(D, this.stage)) { // 🖤 광기 30단계마다 / ♾️ 무한 30단계 한 번
       const frag = ACCOUNT.addFragment(this.difficulty); // 🖤 광기: 30 돌파 + 10스테이지마다
       if (frag) UI.toast(`+1 ${frag.icon} ${frag.name}`);
     }
@@ -258,6 +297,7 @@ Object.assign(ENGINE, {
       this.pickSoloChoice(idx);
     });
     UI.renderBonusGolden($('#solo-bonus-golden'), this.soloBonusGolden, (take) => this.takeSoloBonus(take));
+    UI.lockChoices($('#solo-choice-cards'), this.soloBonusGolden);
     $('#modal-solo-choice').classList.remove('hidden');
   },
 
@@ -265,6 +305,7 @@ Object.assign(ENGINE, {
     const player = this.getLocalChar();
     const choice = this.soloCurrentChoices[idx];
     if (!player || !choice) return;
+    if (this.soloBonusGolden) return;   // 🃏 11/30t8: 보너스 황카 떴으면 뽑기/스킵 먼저
 
     SPELLS.applyChoice(player, choice, this.world);
     if (this.soloInitialDrafts > 0) {
@@ -283,6 +324,7 @@ Object.assign(ENGINE, {
     if (!player || !this.soloBonusGolden) return;
     this.soloBonusGolden = false;
     UI.renderBonusGolden($('#solo-bonus-golden'), false);
+    UI.lockChoices($('#solo-choice-cards'), false);
     if (take) SPELLS.resolveGoldenCard(player, this.world, true);
   },
 
@@ -304,7 +346,7 @@ Object.assign(ENGINE, {
     if (this.soloPendingLevels > 0) { this.openNextSoloChoice(); return; } // 안전장치: 선택 먼저
     this.soloStageCleared = false;
     this.soloNextStageTimer = 0;
-    this.stage++;
+    if (!(CONFIG.TEST_BUILD && typeof DEVPANEL !== 'undefined' && DEVPANEL.flags.lock)) this.stage++; // 🧪 고정이면 같은 스테이지 다시
     this.soloRerolls++;
     player.hp = Math.min(player.maxHp, player.hp + player.maxHp * 0.35);
     this.world.chars = this.world.chars.filter((c) => c.alive || c.isLocal); // 죽은 적 정리

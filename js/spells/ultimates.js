@@ -12,21 +12,24 @@ Object.assign(SPELLS, {
     if (U) {
       // 11/27z4: 처음 쓸 때(그리고 ×2, ×3 처음)만 크게, 그 뒤로는 화면 아래 작게
       const label = `${U.icon} ${U.name}${n > 1 ? ` ×${n}` : ''}`;
-      if (!caster.ultShown) caster.ultShown = {};
-      if ((caster.ultShown[sid] || 0) < n) {
-        caster.ultShown[sid] = n;
+      // 11/30t8: 판 전체 기준 — 내 거든 남(적·동료) 거든 그 궁극기(×n)가 처음 나올 때만 크게, 나머지는 아래 작게
+      if (!world.ultShown) world.ultShown = {};
+      if ((world.ultShown[sid] || 0) < n) {
+        world.ultShown[sid] = n;
         world.ultDim = 0.55;
         UI.broadcastDramatic(label, U.color, caster.name, 'ult');
       } else {
         UI.broadcastUltMini(label, U.color, caster.name);
       }
     }
-    const dmgUp = 1 + 0.3 * (n - 1);
+    const dmgUp = (1 + 0.3 * (n - 1)) * (CONFIG.ULT_POWER || 1); // 중복 ×n + 황카 배율
     if (sid === 'stop') {
       const stun = Math.min(5, 3 + 0.5 * (n - 1));
+      const sd = (15 + 2.5 * (caster.lv || 1)) * (caster.atkMult || 1) * dmgUp; // 11/30t2: 멈춰! 파동에 피해도
       for (const t of world.chars) {
         if (!t.alive || t.id === caster.id || t.team === caster.team) continue;
         t.stunTimer = Math.max(t.stunTimer || 0, stun);
+        ENGINE.damageChar(t, sd, caster, world);
       }
       // 시전자 중심으로 맵 끝까지 퍼지는 파동 2겹 (연출만, 판정 없음)
       const far = Math.hypot(Math.max(caster.x, CONFIG.W - caster.x), Math.max(caster.y, CONFIG.H - caster.y)) + 40;
@@ -114,7 +117,7 @@ Object.assign(SPELLS, {
 
   // 💥 폭발은 예술이다!: 적 하나 근처에 블랙홀 + 주변 지뢰 링. 블랙홀이 닫히면 붕괴 폭발 + 남은 지뢰 일제 폭발
   castArt(caster, world, n = 1) {
-    const dmgUp = 1 + 0.3 * (n - 1);
+    const dmgUp = (1 + 0.3 * (n - 1)) * (CONFIG.ULT_POWER || 1); // 중복 ×n + 황카 배율
     const mines = Math.min(16, 6 + 2 * n);
     const A = CONFIG.ART;
     const enemies = world.chars.filter((t) => t.alive && t.team !== caster.team);

@@ -97,22 +97,22 @@ const UI = {
   },
 
   // 🃏 궁극기 두 번째부터: 화면 아래 중간 크기 테두리 글씨 (최대 2개 쌓임)
-  showUltMini(text, color = '#f59e0b', who = '') {
-    const box = $('#ult-mini');
+  showUltMini(text, color = '#f59e0b', who = '', top = false) {
+    const box = $(top ? '#boss-mini' : '#ult-mini');   // top: 보스 기술은 위쪽 (11/30t11)
     if (!box) return;
     const el = document.createElement('div');
     el.className = 'ult-mini-pill';
     el.style.setProperty('--glow', color);
-    el.innerHTML = `<span class="ult-mini-text dramatic-outline" style="color:${color}">${escapeHtml(text)}</span>${who ? `<small>${escapeHtml(who)}</small>` : ''}`;
+    el.innerHTML = `<span class="ult-mini-text dramatic-outline" style="color:color-mix(in srgb, ${color} 55%, #fff)">${escapeHtml(text)}</span>${who ? `<small>${escapeHtml(who)}</small>` : ''}`;
     box.appendChild(el);
-    while (box.children.length > 2) box.firstElementChild.remove(); // 커져서 최대 2개
+    while (box.children.length > 3) box.firstElementChild.remove(); // 작은 띠라 최대 3개
     setTimeout(() => el.classList.add('out'), 1500);
     setTimeout(() => el.remove(), 1900);
   },
 
-  broadcastUltMini(text, color, who = '') {
-    this.showUltMini(text, color, who);
-    if (NET.active && NET.isHost) NET.broadcast({ type: 'ultMini', text, color, who });
+  broadcastUltMini(text, color, who = '', top = false) {
+    this.showUltMini(text, color, who, top);
+    if (NET.active && NET.isHost) NET.broadcast({ type: 'ultMini', text, color, who, top });
   },
 
   // 💎 잭팟: 화면 금색 번쩍
@@ -219,6 +219,11 @@ const UI = {
     });
   },
 
+  // 🃏 11/30t8: 보너스 황카가 떠 있으면 아래 선택지 잠금 (뽑기나 스킵을 먼저 눌러야 고를 수 있음)
+  lockChoices(el, on) {
+    if (el) el.classList.toggle('choices-locked', !!on);
+  },
+
   // 🎁 보너스 황금 카드 줄 (레벨업 선택창 위): [🃏 눌러서 뽑기] [스킵]
   renderBonusGolden(el, show, onTake) {
     if (!el) return;
@@ -257,7 +262,7 @@ const UI = {
     const current = queue[0];
     this.renderBonusGolden($('#online-bonus-golden'), !!current.bonusGolden, (take) => {
       if (NET.isHost) { ENGINE.takeOnlineBonus(ENGINE.localId, take); this.renderOnlineChoiceSlot(); }
-      else if (NET.hostConn && NET.hostConn.open) { NET.hostConn.send({ type: 'bonus', take }); current.bonusGolden = false; this.renderBonusGolden($('#online-bonus-golden'), false); }
+      else if (NET.hostConn && NET.hostConn.open) { NET.hostConn.send({ type: 'bonus', take }); current.bonusGolden = false; this.renderBonusGolden($('#online-bonus-golden'), false); this.lockChoices(slotsEl, false); }
     });
     badgeEl.textContent = current.isInitial
       ? `시작 마법 (${4 - qLen}/3)`
@@ -274,6 +279,7 @@ const UI = {
         NET.hostConn.send({ type: 'pick', idx });
       }
     });
+    this.lockChoices(slotsEl, !!current.bonusGolden);
   },
 
   updateHUD() {
@@ -526,8 +532,8 @@ const UI = {
 
   async loadRanking(diff) {
     this.rankingDiff = diff;
-    $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).map(([k, d]) =>
-      `<button data-rank-diff="${k}" class="arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
+    $('#ranking-tabs').innerHTML = Object.entries(CONFIG.DIFFICULTY).filter(([, d]) => !d.hidden).map(([k, d]) =>
+      `<button data-rank-diff="${k}" class=""arcade-btn py-1.5 px-1 rounded-lg text-[11px] font-black cursor-pointer leading-tight ${k === diff ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${d.label}</button>`
     ).join('');
     const box = $('#ranking-list');
     box.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-8">불러오는 중…</div>';
@@ -653,7 +659,7 @@ const UI = {
   // 타이틀: 현재 아이디의 최고 기록 + 최근 아이디 버튼
   renderProfile() {
     const id = PROFILE.currentId();
-    const diffs = Object.entries(CONFIG.DIFFICULTY);
+    const diffs = Object.entries(CONFIG.DIFFICULTY).filter(([, d]) => !d.hidden);
     const fmt = (mode) => diffs.map(([k, d]) => {
       const b = PROFILE.best(id, mode, k);
       if (!b) return `${d.short} -`;
@@ -688,6 +694,8 @@ const UI = {
     $('#paused-banner').classList.add('hidden');
     $('#on-over-title').textContent = desc ? `${title} ${desc}` : title;
     $('#btn-on-rematch').classList.toggle('hidden', !NET.isHost);
+    const D0 = CONFIG.DIFFICULTY[ENGINE.difficulty] || {};   // ♾️ 만용 파티 엔딩: 방장은 무한모드 진입 가능
+    $('#btn-on-endless').classList.toggle('hidden', !(NET.isHost && cleared && ENGINE.isParty() && D0.endless));
     $('#on-over-hint').classList.toggle('hidden', NET.isHost);
     this.renderBuildSummary($('#on-over-build'), ENGINE.getLocalChar());
     const dmgBox = $('#on-over-dmg');                                 // 📊 파티 딜량 결산
@@ -706,8 +714,9 @@ const UI = {
         ENGINE.recordIsNew = PROFILE.submit(id, 'party', ENGINE.difficulty, cleared ? ((CONFIG.DIFFICULTY[ENGINE.difficulty] || {}).maxStage || CONFIG.ENDING_STAGE) + 1 : Math.max(1, ENGINE.stage), me?.lv || 1).isNew;
         TELEMETRY.record(me, { mode: 'party', cleared, players, result: quit ? 'quit' : '' });
         if (cleared) {
-          const frag = ACCOUNT.addFragment(ENGINE.difficulty); // 💛💙 파티 엔딩 조각 (각자)
-          if (frag) UI.toast(`+1 ${frag.icon} ${frag.name}`);
+          const n = (CONFIG.DIFFICULTY[ENGINE.difficulty] || {}).finalFrags || 1;   // ♾️ 무한 999 = 3개
+          const frag = ACCOUNT.addFragment(ENGINE.difficulty, n); // 💛💙 파티 엔딩 조각 (각자)
+          if (frag) UI.toast(`+${n} ${frag.icon} ${frag.name}`);
         }
       } else {
         if (me && me.alive) PROFILE.addWin(id);

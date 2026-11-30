@@ -132,6 +132,7 @@ const ACCOUNT = {
 
   mutate(fn) {
     if (!this.loggedIn()) return;
+    if (CONFIG.TEST_BUILD) { UI.toast('🧪 테스트 서버라 계정(조각·뽑기권·유물)은 저장 안 돼요'); return; }
     fn(this.state.data);
     this.state.data = this.clean(this.state.data);
     this.state.dirty = true;
@@ -154,6 +155,7 @@ const ACCOUNT = {
 
   // 심장 조각 획득 → 반환: 조각 정보 (표시용)
   addFragment(diff, n = 1) {
+    diff = CONFIG.DIFFICULTY[diff]?.heart || diff;   // ♾️ 무한 → 만용 심장
     if (!this.loggedIn() || !CONFIG.HEARTS[diff]) return null;
     this.mutate((d) => { d.fragments[diff] = (d.fragments[diff] || 0) + n; });
     return CONFIG.HEARTS[diff];
