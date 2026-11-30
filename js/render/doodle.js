@@ -5,7 +5,7 @@
 const DOODLE = {
   on: false,
   KEY: 'wb-doodle',
-  FONT: "'Gaegu', 'Nanum Pen Script', 'Comic Sans MS', 'Segoe Print', cursive",
+  FONT: "'Jua', 'Comic Sans MS', sans-serif",   // 11/30y: 주아 (사용자 선택)
   boil: 0,
   amp: 1.6,          // 떨림 크기(px)
   _orig: null,
@@ -83,7 +83,7 @@ const DOODLE = {
     Object.defineProperty(ctx, 'font', {
       configurable: true,
       get() { return fd.get.call(this); },
-      set(v) { fd.set.call(this, D.on ? String(v).replace(/Inter, sans-serif|sans-serif/g, D.FONT).replace(/\b(800|900)\b/, '700') : v); }
+      set(v) { fd.set.call(this, D.on ? String(v).replace(/Inter, sans-serif|sans-serif/g, D.FONT).replace(/\b(600|700|800|900)\b/, '400') : v); }
     });
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
