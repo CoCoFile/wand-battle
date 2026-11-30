@@ -412,6 +412,6 @@ Object.assign(ENGINE, {
     const R = 95, dmg = (14 + this.stage * 0.25) * (CONFIG.DIFFICULTY[this.difficulty]?.enemyAtk || 1) * this.hellMod('boom');
     const x = t.x, y = t.y, team = t.team, id = t.id;
     w.rings.push({ x, y, r: 6, maxR: R, life: 0.6, maxLife: 0.6, color: '#dc2626' });
-    SPELLS.comboLater(w, 0.6, () => SPELLS.explodeAt(x, y, R, dmg, id, team, ++w.uidSeq, w, '#dc2626'));
+    SPELLS.comboLater(w, 0.6, () => { ENGINE.dmgSrc = 'hellboom'; SPELLS.explodeAt(x, y, R, dmg, id, team, ++w.uidSeq, w, '#dc2626'); });
   }
 });

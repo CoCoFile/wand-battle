@@ -37,13 +37,14 @@ Object.assign(SPELLS, {
 
   addWarn(w, c, warn, k) {
     (w.warns = w.warns || []).push(Object.assign({
-      ownerId: c.id, team: c.team, maxDelay: warn.delay, fired: false, life: 0.3,
+      ownerId: c.id, team: c.team, maxDelay: warn.delay, fired: false, life: 0.3, ult: c.lastUltId,   // 💀 사인 표시용
       dmg: k * (c.atkMult || 1) * (CONFIG.BOSS_ULT.ultMult[ENGINE.difficulty] ?? 1)
     }, warn));
   },
 
   startBossUlt(c, w, def, quiet = false) {
     if (!def) return;
+    c.lastUltId = def.id;
     const targets = this.bossTargets(c, w);
     if (!targets.length) return;
     const T = targets[randInt(0, targets.length - 1)];
@@ -161,7 +162,7 @@ Object.assign(SPELLS, {
   },
 
   fireBossWarn(wn, w) {
-    ENGINE.dmgSrc = wn.src || 'boss';                         // 📊
+    ENGINE.dmgSrc = wn.src || (wn.ult ? 'b:' + wn.ult : 'boss');   // 📊 (b:필살기 = 💀 사인 표시용)
     const boss = w.chars.find((c) => c.id === wn.ownerId);
     if (wn.shake) w.shake = Math.max(w.shake || 0, wn.shake);
     // 연출
