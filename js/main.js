@@ -39,6 +39,13 @@ window.onload = function () {
     tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:4px 10px;border-radius:999px;background:#7c3aed;color:#fff;font:800 12px sans-serif;pointer-events:none;opacity:.9';
     document.body.appendChild(tag);
   }
+  { // 🏷️ 오른쪽 아래 버전 (11/30z20)
+    const v = document.createElement('div');
+    v.id = 'version-tag';
+    v.textContent = `v${CONFIG.GAME_VERSION}${CONFIG.TEST_BUILD ? ' 🧪' : ''}`;
+    v.style.cssText = 'position:fixed;right:4px;bottom:1px;z-index:9999;font:700 9px sans-serif;color:#64748b;background:rgba(241,245,249,.85);padding:0 4px;border-radius:4px;pointer-events:none;letter-spacing:.2px';
+    document.body.appendChild(v);
+  }
   UI.bindEvents();
   requestAnimationFrame(gameLoop);
 };
