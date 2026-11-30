@@ -42,6 +42,24 @@ const DEVPANEL = {
         <button data-a="lv" data-n="1">레벨 +1</button><button data-a="lv" data-n="5">+5</button>
         <button data-a="heal">풀피</button><button data-a="kill">적 전멸</button>
       </div>
+      <div class="dv-t">📈 실시간 (최근 3초, 초당)</div>
+      <div class="dv-live" data-live="stats">-</div>
+      <div class="dv-t">🎛️ 기술별 조정 (고르고 바꾸기 · 1 = 원래)</div>
+      <div class="dv-s">
+        <select data-f="tsrc" style="flex:1;min-width:160px">
+          <optgroup label="마법">${Object.entries(M).map(([id, m]) => `<option value="${id}">${m.icon} ${m.name}</option>`).join('')}</optgroup>
+          <optgroup label="조합">${CONFIG.COMBOS.map((cb) => `<option value="c:${cb.id}">${cb.icon} ${cb.name}</option>`).join('')}</optgroup>
+          <optgroup label="궁극기">${Object.entries(U).map(([id, u]) => `<option value="u:${id}">${u.icon} ${u.name}</option>`).join('')}</optgroup>
+        </select>
+      </div>
+      <div class="dv-s">
+        <span>피해 ×<input type="number" step="0.1" min="0" value="1" data-f="tdmg" style="width:54px"></span>
+        <span data-only="spell">크기 ×<input type="number" step="0.1" min="0.1" value="1" data-f="tsize" style="width:54px"></span>
+        <span data-only="spell">속도 ×<input type="number" step="0.1" min="0.1" value="1" data-f="tspeed" style="width:54px"></span>
+        <span data-only="spell">쿨 ×<input type="number" step="0.1" min="0.05" value="1" data-f="tcd" style="width:54px"></span>
+      </div>
+      <div class="dv-s"><button data-a="tset">적용</button><button data-a="tdel">이 기술 원래대로</button><button data-a="tclear">전부 원래대로</button></div>
+      <div class="dv-live" data-live="tunes"></div>
       <div class="dv-t">마법 레벨</div>
       <div class="dv-g">${Object.entries(M).map(([id, m]) => `<div class="dv-r"><span>${m.icon} ${m.name}</span><button data-a="mg" data-id="${id}" data-n="-1">−</button><b data-live="mg-${id}">0</b><button data-a="mg" data-id="${id}" data-n="1">+</button><button data-a="mg" data-id="${id}" data-n="5">+5</button></div>`).join('')}</div>
       <div class="dv-t">스탯 카드</div>
@@ -72,10 +90,43 @@ const DEVPANEL = {
       </div>
       <div class="dv-msg" data-live="msg"></div>
       <div class="dv-s"><button data-a="reset">CONFIG 원래대로 (새로고침)</button></div>`;
+    this.onTuneSrc();
     this.refreshLive();
   },
 
+  // 초당 받는 딜·회복·흡수·주는 딜 (게임 시간 기준 최근 3초)
+  sample() {
+    const me = this.me(), w = ENGINE.world;
+    if (!me || !w) return null;
+    const s = { t: w.time, taken: me.dmgTaken || 0, abs: me.dmgAbsorbed || 0, dealt: me.dmgDealt || 0, hp: me.hp, by: { ...(me.dmgBy || {}) } };
+    this.hist = (this.hist || []).filter((h) => h.t <= s.t && s.t - h.t <= 3.2);
+    this.hist.push(s);
+    return s;
+  },
+
+  statsHtml() {
+    const s = this.sample(), h = this.hist && this.hist[0];
+    if (!s || !h || s.t - h.t < 0.4) return '게임 중에 보여요';
+    const dt = s.t - h.t, f = (v) => (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 1 : 0));
+    const taken = (s.taken - h.taken) / dt, abs = (s.abs - h.abs) / dt, dealt = (s.dealt - h.dealt) / dt;
+    const heal = Math.max(0, (s.hp - h.hp + (s.taken - h.taken)) / dt);
+    const me = this.me();
+    const top = Object.keys(s.by).map((k) => [k, (s.by[k] - (h.by[k] || 0)) / dt]).filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const name = (k) => k.startsWith('c:') ? (CONFIG.COMBOS.find((c) => c.id === k.slice(2))?.name || k) : k.startsWith('u:') ? (CONFIG.ULTIMATES[k.slice(2)]?.name || k) : (CONFIG.MAGICS[k]?.name || k);
+    return `<div>❤️ HP ${Math.ceil(me.hp)}/${Math.ceil(me.maxHp)} · 🩸 받는 딜 <b>${f(taken)}</b> · 💚 회복 <b>${f(heal)}</b> · 🫧 흡수 <b>${f(abs)}</b></div>
+      <div>⚔️ 주는 딜 <b>${f(dealt)}</b>/초</div>
+      ${top.map(([k, v]) => `<div class="dv-bar"><span>${name(k)}</span><i style="width:${Math.min(100, (v / Math.max(1, top[0][1])) * 100)}%"></i><b>${f(v)}</b></div>`).join('')}`;
+  },
+
+  tunesHtml() {
+    const e = Object.entries(CONFIG.TUNE);
+    if (!e.length) return '';
+    return '지금 조정: ' + e.map(([k, v]) => `${k} ${Object.entries(v).map(([a, b]) => `${{ dmg: '피해', size: '크기', speed: '속도', cd: '쿨' }[a]}×${b}`).join(' ')}`).join(' / ');
+  },
+
   refreshLive() {
+    const st = this.el.querySelector('[data-live="stats"]'); if (st) st.innerHTML = this.statsHtml();
+    const tu = this.el.querySelector('[data-live="tunes"]'); if (tu) tu.textContent = this.tunesHtml();
     const me = this.me();
     const set = (k, v) => { const e = this.el.querySelector(`[data-live="${k}"]`); if (e) e.textContent = v; };
     for (const id of Object.keys(CONFIG.MAGICS)) set('mg-' + id, me?.magics?.[id] || 0);
@@ -91,7 +142,15 @@ const DEVPANEL = {
     return o;
   },
 
+  onTuneSrc() {
+    const src = this.val('tsrc') || '', t = CONFIG.TUNE[src] || {};
+    const spell = !!CONFIG.MAGICS[src];
+    this.el.querySelectorAll('[data-only="spell"]').forEach((x) => { x.style.opacity = spell ? 1 : 0.35; x.querySelector('input').disabled = !spell; });
+    for (const [f, k] of [['tdmg', 'dmg'], ['tsize', 'size'], ['tspeed', 'speed'], ['tcd', 'cd']]) { const i = this.el.querySelector(`[data-f="${f}"]`); if (i) i.value = t[k] ?? 1; }
+  },
+
   onInput(e) {
+    if (e.target.dataset.f === 'tsrc') return this.onTuneSrc();
     if (e.target.dataset.f === 'speed') {
       ENGINE.debugSpeed = Number(e.target.value) || 1;
       const b = this.el.querySelector('[data-live="speed"]'); if (b) b.textContent = ENGINE.debugSpeed + '×';
@@ -104,6 +163,19 @@ const DEVPANEL = {
     const a = b.dataset.a, me = this.me(), w = ENGINE.world;
     if (a === 'close') return this.toggle();
     if (a === 'reset') return location.reload();
+    if (a === 'tset' || a === 'tdel' || a === 'tclear') {
+      const src = this.val('tsrc');
+      if (a === 'tclear') { CONFIG.TUNE = {}; this.onTuneSrc(); this.refreshLive(); return this.msg('기술 조정 전부 원래대로'); }
+      if (a === 'tdel') { delete CONFIG.TUNE[src]; this.onTuneSrc(); this.refreshLive(); return this.msg(`${src} 원래대로`); }
+      const t = {};
+      const num = (f) => { const v = Number(this.val(f)); return Number.isFinite(v) && v > 0 ? v : 1; };
+      const d = Number(this.val('tdmg')); t.dmg = Number.isFinite(d) && d >= 0 ? d : 1;
+      if (CONFIG.MAGICS[src]) { t.size = num('tsize'); t.speed = num('tspeed'); t.cd = num('tcd'); }
+      for (const k of Object.keys(t)) if (t[k] === 1) delete t[k];
+      if (Object.keys(t).length) CONFIG.TUNE[src] = t; else delete CONFIG.TUNE[src];
+      this.refreshLive();
+      return this.msg(`${src} 적용 — 피해는 바로, 크기·속도·쿨은 다음 시전부터`);
+    }
     if (a === 'cget' || a === 'cset') {
       const path = (this.val('path') || '').trim();
       if (!path) return this.msg('경로를 적어주세요');

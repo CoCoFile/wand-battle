@@ -63,9 +63,21 @@ Object.assign(ENGINE, {
     $('#modal-solo-over').classList.remove('hidden');
   },
 
+  // 🧪 조정값을 받는 쪽: 내 캐릭터와 같은 팀 (대전이면 나만)
+  isTuned(c) {
+    const me = this.getLocalChar();
+    return !!c && (c === me || (me && c.team === me.team && this.isStageMode()));
+  },
+  tuneOf(src, k, c) {
+    const t = CONFIG.TUNE[src];
+    return t && t[k] != null && this.isTuned(c) ? t[k] : 1;
+  },
+
   damageChar(target, rawDmg, attacker, world, ignoreArmor = false) {
     if (!target || !target.alive) return;
     if (target.godMode) return;                         // 🧪 테스트 패널 무적
+    const tune = CONFIG.TUNE[this.dmgSrc];                // 🧪 기술별 피해 조정 (내 편만)
+    if (tune && tune.dmg != null && attacker && this.isTuned(attacker)) rawDmg *= tune.dmg;
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
@@ -83,6 +95,7 @@ Object.assign(ENGINE, {
       attacker.dmgBy[src] = (attacker.dmgBy[src] || 0) + got;
     }
     target.hp -= finalDmg;
+    target.dmgTaken = (target.dmgTaken || 0) + finalDmg;   // 🧪 받은 피해 누적 (테스트 패널 초당 표시)
     target.hurtTimer = 0.14;
 
     if (world && !ignoreArmor) {
