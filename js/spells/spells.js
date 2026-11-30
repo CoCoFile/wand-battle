@@ -2,8 +2,37 @@
 // 나머지 SPELLS 기능은 shield.js / choices.js / ultimates.js 에서 Object.assign 으로 붙임
 
 const SPELLS = {
+  // 🚀 11/30z30 렉 줄이기: 같은 주인·종류 장판이 거의 같은 자리에 또 깔리면 새로 안 만들고 기존 걸 갱신
+  // (적은 같은 주인·종류 장판을 0.3초에 한 번만 맞아서 겹쳐 깔아도 딜은 안 늘었음 → 딜 그대로, 장판 수만 줄어듦)
+  addZone(w, z) {
+    if (!w) return z;
+    if (z.kind === 'mine' || z.kind === 'blackhole') { w.zones.push(z); return z; }
+    const key = `${z.ownerId}:${z.kind}:${z.stack || ''}:${z.src || ''}`;
+    const idx = w._zoneIdx || (w._zoneIdx = new Map());
+    let arr = idx.get(key);
+    if (!arr) idx.set(key, (arr = []));
+    if (arr.length > 24) { arr = arr.filter((e) => e.life > 0); idx.set(key, arr); }
+    for (const e of arr) {
+      if (e.life <= 0) continue;
+      const near = Math.max(e.r, z.r) * 0.55;
+      if (Math.abs(e.x - z.x) < near && Math.abs(e.y - z.y) < near) {
+        e.r = Math.max(e.r, z.r); e.dmg = Math.max(e.dmg || 0, z.dmg || 0);
+        e.life = Math.max(e.life, z.life); e.maxLife = Math.max(e.maxLife || 0, z.maxLife || 0);
+        if (z.shred) e.shred = Math.max(e.shred || 0, z.shred);
+        return e;
+      }
+    }
+    if (arr.length >= 40) { let o = null; for (const e of arr) if (e.life > 0 && (!o || e.life < o.life)) o = e; if (o) o.life = 0; }   // 한 종류 최대 40개
+    arr.push(z);
+    w.zones.push(z);
+    return z;
+  },
+
   spawnParticles(world, x, y, color, count = 8, speed = 130) {
     if (!world) return;
+    const np = world.particles.length;                         // 🚀 11/30z30: 파티클 많으면 줄이고, 너무 많으면 생략
+    if (np > 900) return;
+    if (np > 450) count = Math.min(count, 2);
     for (let i = 0; i < count; i++) {
       const ang = rand(0, Math.PI * 2);
       const spd = rand(speed * 0.35, speed);

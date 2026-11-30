@@ -41,7 +41,7 @@ Object.assign(SPELLS, {
 
   // 조합 장판 (불 자국·서리 자국·독 자국 등). stack:'combo' 라 원래 장판과 따로 피해
   comboZone(c, w, kind, x, y, r, dmg, life, color, extra = {}) {
-    w.zones.push(Object.assign({ kind, stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
+    SPELLS.addZone(w, Object.assign({ kind, stack: 'combo', src: ENGINE.dmgSrc, skillUid: ++w.uidSeq, ownerId: c.id, team: c.team,
       x: clamp(x, 10, CONFIG.W - 10), y: clamp(y, 10, CONFIG.H - 10), r, dmg, tick: 0.1, life, maxLife: life, color }, extra));
   },
 
