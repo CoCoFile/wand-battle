@@ -132,6 +132,7 @@ const ACCOUNT = {
 
   mutate(fn) {
     if (!this.loggedIn()) return;
+    if (CONFIG.TEST_BUILD) { UI.toast('🧪 테스트 서버라 계정(조각·뽑기권·유물)은 저장 안 돼요'); return; }
     fn(this.state.data);
     this.state.data = this.clean(this.state.data);
     this.state.dirty = true;

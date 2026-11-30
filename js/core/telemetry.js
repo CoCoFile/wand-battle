@@ -24,7 +24,7 @@ const TELEMETRY = {
     const list = (obj) => Object.entries(obj || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k}:${v}`).join(',');
     const rec = {
       ts: new Date().toISOString(),
-      version: CONFIG.GAME_VERSION,
+      version: CONFIG.GAME_VERSION + (CONFIG.TEST_BUILD ? '-test' : ''),
       id: PROFILE.currentId(),
       mode: extra.mode || ENGINE.mode,
       difficulty: extra.mode === 'versus' ? '' : ENGINE.difficulty,

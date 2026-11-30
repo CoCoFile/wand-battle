@@ -18,6 +18,7 @@ const RANKING = {
 
   // 솔로 한 판 결과 제출 (로그인 상태에서만)
   submit({ difficulty, stage, lv, cleared }) {
+    if (CONFIG.TEST_BUILD) return;                 // 🧪 테스트 서버 기록은 랭킹에 안 올림
     if (!this.enabled() || !ACCOUNT.loggedIn()) return;
     const q = this._load();
     q.push({

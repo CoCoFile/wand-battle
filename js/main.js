@@ -28,6 +28,13 @@ function gameLoop(ts) {
 window.onload = function () {
   RENDER.init();
   DOODLE.init();   // ✏️ 낙서 모드 (저장된 설정)
+  if (CONFIG.TEST_BUILD) { // 🧪 테스트 서버 표시
+    document.title = '🧪 [테스트] ' + document.title;
+    const tag = document.createElement('div');
+    tag.textContent = `🧪 테스트 서버 · ${CONFIG.GAME_VERSION} · 랭킹·계정 저장 안 됨`;
+    tag.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;padding:4px 10px;border-radius:999px;background:#7c3aed;color:#fff;font:800 12px sans-serif;pointer-events:none;opacity:.9';
+    document.body.appendChild(tag);
+  }
   UI.bindEvents();
   requestAnimationFrame(gameLoop);
 };
