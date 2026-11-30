@@ -115,6 +115,9 @@ Object.assign(SPELLS, {
     c.areaMult = c.baseArea * (1 + this.statParts(n('area'), 'area') + (rb.area || 0) / 100);
     const arm = 1 - (1 - c.baseArmor) * (1 - this.statParts(n('armor'), 'armor')) * (1 - (rb.armor || 0) / 100);
     c.armor = Math.min(V.armorMax, arm);
+    // 11/30z15: 85% 꽉 찬 뒤로 더 받은 방어력 카드는 한 방마다 고정 피해 감소 (최소 1은 들어감)
+    const capCards = V.armorPer ? Math.ceil(Math.log(1 - V.armorMax) / Math.log(V.armorPer)) : 99;
+    c.armorFlat = Math.max(0, n('armor') - capCards) * (V.armorFlat || 0);
     const cdrRed = 1 - (1 - this.statParts(n('cdr'), 'cdr')) * (1 - (rb.cdr || 0) / 100);
     c.cdrMult = c.baseCdr * (1 - Math.min(V.cdrMax, cdrRed));
   },

@@ -119,6 +119,7 @@ Object.assign(ENGINE, {
     const shred = target.shredTimer > 0 ? (target.shred || 0) : 0; // 🧊 빙결 장판: 받는 피해 +%
     const dmgMult = (ignoreArmor ? 1.0 : (1 - (target.armor || 0)) * (target.barrier > 0 ? 1 - (target.barrierArmor || 0) : 1)) * (1 + shred); // 🛡️ 보호막 방어
     let finalDmg = Math.max(1, rawDmg * dmgMult);
+    if (!ignoreArmor && target.armorFlat > 0) finalDmg = Math.max(1, finalDmg - target.armorFlat);   // 🛡️ 방어력 85% 넘은 카드 = 고정 감소
     // 🛡️ 한 방 상한 (11/30z11): 솔로·파티에서 내 편은 한 번에 최대체력의 HIT_CAP 까지만 (광기 후반 '한방 컷' 방지). 대전은 그대로
     if (CONFIG.HIT_CAP && target.team === 1 && !target.isSmallMob && this.isStageMode()) finalDmg = Math.min(finalDmg, target.maxHp * CONFIG.HIT_CAP);
     const beforeBarrier = finalDmg;
