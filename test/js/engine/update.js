@@ -526,6 +526,12 @@ Object.assign(ENGINE, {
         }
         continue;
       }
+      if (z.parts) {   // 12/01b: 합쳐진 장판 — 겹마다 시간 따로, 피해는 살아 있는 겹 합
+        for (const p of z.parts) p.life -= dt;
+        z.parts = z.parts.filter((p) => p.life > 0);
+        z.dmg = z.parts.reduce((s, p) => s + p.dmg, 0);
+        if (!z.parts.length) z.parts = null;
+      }
       z.tick -= dt;
       if (z.tick <= 0) {
         z.tick = 0.35;
@@ -537,7 +543,9 @@ Object.assign(ENGINE, {
             // 중첩 X: 같은 사람이 깐 같은 종류 장판은 여러 개 겹쳐 있어도 0.3초에 한 번만 피해 (11/27f)
             // 11/30z13: 솔로·파티의 내 편은 적 장판이 여러 개 겹쳐도 종류마다 0.3초에 한 번만 (적 수만큼 독이 중첩되던 문제)
             const foeZone = t.team === 1 && z.team !== 1 && this.isStageMode();
-            const stackKey = foeZone ? `foe:${z.kind}` : `${z.ownerId}:${z.kind}:${z.stack || ''}`; // stack: 조합 장판은 따로 (11/27r)
+            // 12/01b: 솔로·파티 내 편 장판은 장판마다 따로 (겹치면 딜 쌓임). 대전은 예전처럼 같은 사람·종류는 0.3초 1번
+            const mineStacks = z.team === 1 && this.isStageMode();
+            const stackKey = foeZone ? `foe:${z.kind}` : mineStacks ? `z:${z.skillUid ?? z._zid}` : `${z.ownerId}:${z.kind}:${z.stack || ''}`; // stack: 조합 장판은 따로 (11/27r)
             if (!t.zoneHits) t.zoneHits = {};
             if ((t.zoneHits[stackKey] ?? -9) > w.time - 0.3) continue;
             t.zoneHits[stackKey] = w.time;

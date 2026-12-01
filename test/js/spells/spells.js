@@ -6,6 +6,7 @@ const SPELLS = {
   // (적은 같은 주인·종류 장판을 0.3초에 한 번만 맞아서 겹쳐 깔아도 딜은 안 늘었음 → 딜 그대로, 장판 수만 줄어듦)
   addZone(w, z) {
     if (!w) return z;
+    if (z._zid == null) z._zid = (w._zidSeq = (w._zidSeq || 0) + 1);
     if (z.kind === 'mine' || z.kind === 'blackhole') { w.zones.push(z); return z; }
     const key = `${z.ownerId}:${z.kind}:${z.stack || ''}:${z.src || ''}`;
     const idx = w._zoneIdx || (w._zoneIdx = new Map());
@@ -16,7 +17,11 @@ const SPELLS = {
       if (e.life <= 0) continue;
       const near = Math.max(e.r, z.r) * 0.55;
       if (Math.abs(e.x - z.x) < near && Math.abs(e.y - z.y) < near) {
-        e.r = Math.max(e.r, z.r); e.dmg = Math.max(e.dmg || 0, z.dmg || 0);
+        // 12/01b: 내 편 장판은 겹치면 딜이 쌓임 → 합칠 때 '겹(parts)'으로 들고 있다가 살아 있는 겹의 피해를 다 더함
+        if (!e.parts) e.parts = [{ dmg: e.dmg || 0, life: e.life }];
+        e.parts.push({ dmg: z.dmg || 0, life: z.life });
+        e.dmg = e.parts.reduce((s, p) => s + p.dmg, 0);
+        e.r = Math.max(e.r, z.r);
         e.life = Math.max(e.life, z.life); e.maxLife = Math.max(e.maxLife || 0, z.maxLife || 0);
         if (z.shred) e.shred = Math.max(e.shred || 0, z.shred);
         return e;
